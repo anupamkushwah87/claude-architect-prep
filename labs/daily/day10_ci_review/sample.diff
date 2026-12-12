@@ -1,0 +1,10 @@
+diff --git a/app/api/orders.py b/app/api/orders.py
+@@ -40,6 +40,20 @@
++    total = sum(float(i.price) for i in items)
++    customer = request.query_params["customer"]
++    rows = db.execute(f"SELECT * FROM orders WHERE customer = '{customer}'")
+diff --git a/app/services/refunds.py b/app/services/refunds.py
+@@ -15,0 +16,12 @@
++def partial_refund(order, amount):
++    order.balance -= amount
++    return order

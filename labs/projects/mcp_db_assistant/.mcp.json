@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "support-db": {
+      "command": "python3",
+      "args": ["labs/projects/mcp_db_assistant/server.py"],
+      "env": {"SUPPORT_DB": "${SUPPORT_DB:-labs/projects/mcp_db_assistant/support.db}"}
+    }
+  }
+}

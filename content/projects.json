@@ -1,0 +1,84 @@
+[
+  {
+    "slug": "support_agent",
+    "title": "Customer Support Resolution Agent",
+    "path": "labs/projects/support_agent",
+    "objectives": [
+      "1.1",
+      "1.4",
+      "1.5",
+      "2.1",
+      "2.2",
+      "5.1",
+      "5.2"
+    ],
+    "summary": "A refund/returns agent with a manual agentic loop, identity-verification gate, refund-limit hook, normalised tool results, case-facts memory and structured human handoff."
+  },
+  {
+    "slug": "research_assistant",
+    "title": "Multi-Agent Research Assistant",
+    "path": "labs/projects/research_assistant",
+    "objectives": [
+      "1.2",
+      "1.3",
+      "1.6",
+      "5.3",
+      "5.6"
+    ],
+    "summary": "A coordinator that decomposes a question, runs search/analysis subagents in parallel with isolated context, propagates structured errors and produces a report with claim-level provenance and conflict annotations."
+  },
+  {
+    "slug": "mcp_db_assistant",
+    "title": "MCP-Based Enterprise Database Assistant",
+    "path": "labs/projects/mcp_db_assistant",
+    "objectives": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4"
+    ],
+    "summary": "An MCP server (Python MCP SDK 2.x) exposing read-only customer/order tools, a schema resource and a prompt, plus a Claude agent that uses it and a .mcp.json for Claude Code."
+  },
+  {
+    "slug": "claude_code_workflow",
+    "title": "Claude Code Developer Automation Workflow",
+    "path": "labs/projects/claude_code_workflow",
+    "objectives": [
+      "3.1",
+      "3.2",
+      "3.3",
+      "3.4",
+      "3.5",
+      "3.6",
+      "1.5",
+      "4.1",
+      "4.6"
+    ],
+    "summary": "A sample Python repo fully configured for Claude Code: CLAUDE.md hierarchy, path rules, skills, a subagent, hooks, permissions, and a CI job that reviews PRs with structured JSON output."
+  },
+  {
+    "slug": "invoice_extraction",
+    "title": "Invoice and Document Extraction Agent",
+    "path": "labs/projects/invoice_extraction",
+    "objectives": [
+      "4.3",
+      "4.4",
+      "4.5",
+      "5.5"
+    ],
+    "summary": "Schema-guaranteed invoice extraction with business-rule validation, retry-with-feedback, confidence-based human review routing and a Message Batches job."
+  },
+  {
+    "slug": "knowledge_assistant",
+    "title": "Enterprise Knowledge Assistant",
+    "path": "labs/projects/knowledge_assistant",
+    "objectives": [
+      "5.1",
+      "5.2",
+      "5.6",
+      "4.1",
+      "4.2"
+    ],
+    "summary": "Question answering over company documents with retrieval, a context budget, citations, conflict reporting and escalation when the answer is not in the sources."
+  }
+]

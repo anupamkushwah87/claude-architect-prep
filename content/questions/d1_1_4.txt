@@ -1,0 +1,259 @@
+=== D1-059
+objective: 1.4
+difficulty: easy
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A compliance rule says refunds above $500 must always be approved by a manager. What is the most reliable way to implement this?
+A) Ask the model to double-check its decision || Still the model deciding.
+B*) Enforce it in code: the refund tool (or a hook) blocks amounts above $500 and routes them to an approval workflow || Deterministic enforcement.
+C) State the rule clearly in the system prompt || Probabilistic.
+D) Add few-shot examples of escalation || Helps, but not a guarantee.
+EXPLAIN: "Must always" business rules belong in code, with the model informed via structured errors.
+TRAP: Treating prompt instructions as guarantees.
+
+=== D1-060
+objective: 1.4
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+An agent hands a case to a human agent. The human then asks the customer to repeat everything. What should the handoff contain?
+A) The model's internal reasoning || Not what the human needs.
+B) The full raw transcript only || Humans need a quick summary first.
+C*) A structured summary: customer identity, issue, what was verified, actions taken, what remains and why it was escalated || Lets the human act immediately.
+D) Just the customer's name || Insufficient.
+EXPLAIN: Structured handoff packages make escalation efficient.
+TRAP: Handoffs that force customers to repeat themselves.
+
+=== D1-061
+objective: 1.4
+difficulty: medium
+type: single
+Q:
+Which statement best describes "programmatic enforcement" of a workflow?
+A) Using a bigger model for important steps || Not enforcement.
+B*) Code checks prerequisites and state before allowing a step (e.g. a tool can't run until verification succeeded) || Code, not the model, guarantees the ordering.
+C) Running each step twice || Not enforcement.
+D) Writing the workflow steps in capital letters in the prompt || Still a prompt.
+EXPLAIN: Prerequisite gates and state machines enforce ordering independent of model behaviour.
+TRAP: Equating emphasis with enforcement.
+
+=== D1-062
+objective: 1.4
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A gate blocks `process_refund` until `verify_customer` succeeds. When blocked, what should the tool return to the model?
+A) An empty success result || Misleads the model into thinking the refund happened.
+B) A random error code || Gives no guidance.
+C) A raised exception that ends the conversation || No recovery path.
+D*) An error result explaining the prerequisite ("customer not verified; call verify_customer first") || The model can take the correct next step.
+EXPLAIN: Blocked actions should return actionable, structured errors.
+TRAP: Silent or opaque blocking.
+
+=== D1-063
+objective: 1.4
+difficulty: medium
+type: multi
+Q:
+Which TWO requirements most clearly call for programmatic enforcement rather than prompt guidance? (Choose 2.)
+A*) Payments above a threshold must never execute without approval || Financial control.
+B) Mention the help-centre link when relevant || Soft guidance.
+C) Responses should sound friendly || Style guidance is fine in prompts.
+D) Prefer bullet points in summaries || Formatting preference.
+E*) Identity must be verified before any account change || Security prerequisite.
+EXPLAIN: Security and financial guarantees need code enforcement; style can stay in prompts.
+TRAP: Enforcing style in code or security in prompts.
+
+=== D1-064
+objective: 1.4
+difficulty: medium
+type: single
+Q:
+In a multi-step order workflow, the agent must collect address → validate address → quote shipping → confirm. What implementation best prevents skipped steps?
+A) A long system prompt with the ordering || Probabilistic.
+B) Use four separate API keys || Irrelevant.
+C) Ask the model to number its steps || Doesn't enforce.
+D*) Track workflow state in code and expose only the tools valid for the current state (or reject out-of-order calls) || State machine enforcement.
+EXPLAIN: State-aware tool availability or gating guarantees ordering.
+TRAP: Trusting the model to remember the sequence.
+
+=== D1-065
+objective: 1.4
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+After a gate was added, the agent keeps calling `process_refund` repeatedly, receiving the same "not verified" error. What is the most likely missing piece?
+A*) The error message must say exactly what to do next (call `verify_customer` with which inputs), and `verify_customer` must be available to the agent || Actionable errors and available prerequisites.
+B) The model needs more temperature || Not the issue.
+C) The gate should return success after 3 attempts || Defeats the gate.
+D) Remove the gate || Removes the control.
+EXPLAIN: Enforcement plus clear guidance lets the model recover instead of looping.
+TRAP: Vague gate errors.
+
+=== D1-066
+objective: 1.4
+difficulty: easy
+type: single
+Q:
+What is a "handoff" in an agentic workflow?
+A) Restarting the conversation from scratch || Not a handoff.
+B*) Transferring a task, with its context, to another agent or a human || Context travels with the work.
+C) Switching API keys || Unrelated.
+D) Ending the session without a result || Not a handoff.
+EXPLAIN: Good handoffs carry structured context so the receiver can act.
+TRAP: Handoffs without context.
+
+=== D1-067
+objective: 1.4
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+An extraction workflow must not write records to the ERP unless validation passed. Where should this check live?
+A) In the extraction prompt || Model can't guarantee it.
+B) In the model's self-review || Still probabilistic.
+C*) In the code path that writes to the ERP, which checks validation status before writing || Deterministic gate.
+D) In a nightly report || Too late.
+EXPLAIN: Gate side effects on verified state in code.
+TRAP: Relying on the model for write authorisation.
+
+=== D1-068
+objective: 1.4
+difficulty: hard
+type: multi
+scenario: Customer Support Resolution Agent
+Q:
+Which THREE elements make an escalation handoff to a human most useful? (Choose 3.)
+A*) A recommended next action, clearly marked as a suggestion || Speeds resolution.
+B*) Verified facts and actions already taken || Avoids duplicate work.
+C) The model's full chain of thought || Not useful or available as-is.
+D*) The reason for escalation (policy, ambiguity, customer request) || Tells the human what decision is needed.
+E) All 200 tool results unfiltered || Noise.
+EXPLAIN: Reason, facts/actions and a recommendation create an actionable handoff.
+TRAP: Dumping raw data on humans.
+
+=== D1-069
+objective: 1.4
+difficulty: medium
+type: single
+Q:
+Which approach best combines model flexibility with business-rule guarantees?
+A) Let the model decide everything, then audit monthly || Late detection.
+B) Remove tools with side effects || Removes value.
+C*) Let the model choose actions within guardrails enforced by code (gates, validated tools, approval steps) || Flexible within hard limits.
+D) Hard-code all conversations || Loses flexibility.
+EXPLAIN: Guardrails in code; reasoning in the model.
+TRAP: All-or-nothing thinking.
+
+=== D1-070
+objective: 1.4
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A customer explicitly asks to speak with a human. What should the agent do?
+A) Ask the customer why three times || Frustrating.
+B*) Honour the request and hand off with a structured summary || Explicit requests for a human should be respected.
+C) Close the chat || Poor experience.
+D) Try to resolve the issue first, then offer a human only if it fails || Ignores an explicit request.
+EXPLAIN: Explicit human requests are a standard escalation trigger.
+TRAP: Over-persisting with automation.
+
+=== D1-071
+objective: 1.4
+difficulty: hard
+type: single
+Q:
+A workflow includes an irreversible action (deleting a customer account). Which control is most appropriate?
+A) Running the delete twice to be sure || Nonsensical.
+B) Logging the deletion afterwards || Doesn't prevent mistakes.
+C) A prompt instruction to be careful || Not a control.
+D*) A human-in-the-loop confirmation step enforced in code before the delete tool executes || Irreversible actions need hard checkpoints.
+EXPLAIN: Irreversible or high-impact actions deserve enforced approval.
+TRAP: Post-hoc logging as a control.
+
+=== D1-072
+objective: 1.4
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A gate in the refund tool checks a `verified` flag stored where?
+A) In the customer's browser cookie || Client-controlled.
+B) In the model's last message ("I have verified the customer") || The model's claim is not proof.
+C) In the system prompt || Static and model-visible.
+D*) In server-side session state set only when the verification tool actually succeeds || Trust the system of record.
+EXPLAIN: Gates must rely on state your code controls.
+TRAP: Trusting the model's statement as verification.
+
+=== D1-073
+objective: 1.4
+difficulty: easy
+type: single
+Q:
+Why are prompt-only rules insufficient for compliance requirements?
+A) Models never follow prompts || They usually do.
+B*) Model behaviour is probabilistic; a small failure rate is unacceptable for compliance || Compliance needs guarantees.
+C) Prompts are limited to 100 words || No such limit.
+D) Prompts are ignored when tools are present || Not true.
+EXPLAIN: High compliance ≠ guaranteed compliance.
+TRAP: Assuming "usually" is enough.
+
+=== D1-074
+objective: 1.4
+difficulty: medium
+type: multi
+Q:
+Which TWO are valid places to enforce a prerequisite in a Claude Agent SDK application? (Choose 2.)
+A) In the subagent description text || Descriptions guide, they don't enforce.
+B*) A `PreToolUse` hook that denies the call when the prerequisite isn't met || Hooks run deterministically before tools.
+C) In the README || Documentation only.
+D) In the model's output style || Not enforcement.
+E*) Inside the custom tool's implementation, which validates state before acting || Tool-level validation.
+EXPLAIN: Hooks and tool implementations are code paths that can block actions.
+TRAP: Placing rules in descriptive text.
+
+=== D1-075
+objective: 1.4
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A multi-issue support conversation covers a refund and an address change. The agent resolves the refund then forgets the address change. Which design helps most?
+A) Ask the customer to open two tickets || Poor experience.
+B*) Decompose the request into explicit tracked items (e.g. a case checklist in state) and confirm each before closing || Tracked items prevent omissions.
+C) A larger model || Not a structural fix.
+D) Longer system prompt || Doesn't track progress.
+EXPLAIN: Track multi-part requests explicitly and verify completion of each.
+TRAP: Relying on the model to remember all sub-requests.
+
+=== D1-076
+objective: 1.4
+difficulty: medium
+type: single
+Q:
+Which pattern is a good example of a "handoff" between agents in a pipeline?
+A) Agent A writes free-form notes; Agent B guesses what matters || Lossy.
+B) Agent B re-does Agent A's work || Wasteful.
+C*) Agent A outputs a validated JSON object that matches Agent B's expected input schema || Contracts between agents.
+D) Both agents share one context window || Not how isolation works.
+EXPLAIN: Schemas act as contracts at handoff points.
+TRAP: Unstructured inter-agent handoffs.
+
+=== D1-077
+objective: 1.4
+difficulty: hard
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+A CI workflow lets Claude modify files and then must run tests before committing. Sometimes Claude commits without running tests. What is the most reliable fix?
+A) Ask Claude to confirm it ran tests || Self-reports aren't guarantees.
+B) Run Claude twice || Doesn't enforce order.
+C) Add "always run tests before committing" to CLAUDE.md || Advisory.
+D*) Make committing a separate pipeline step that runs only after a test step passes (or enforce with a hook) || The pipeline enforces ordering.
+EXPLAIN: Put guarantees in the pipeline or hooks, not in instructions.
+TRAP: Relying on CLAUDE.md for mandatory steps.

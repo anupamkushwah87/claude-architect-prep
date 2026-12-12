@@ -1,0 +1,10 @@
+ACME OFFICE SUPPLY LTD
+Invoice No: INV-1001          Date: 2026-11-03
+PO Number: PO-77812
+Bill to: Northwind Traders, 12 Harbour St
+
+Description            Qty   Unit price   Line total
+Printer paper A4 box    10       24.50        245.00
+Toner cartridge K        2       89.00        178.00
+
+TOTAL (USD)                                   423.00

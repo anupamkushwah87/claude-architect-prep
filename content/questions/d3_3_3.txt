@@ -1,0 +1,228 @@
+=== D3-035
+objective: 3.3
+difficulty: easy
+type: single
+Q:
+How do you make a rule file in `.claude/rules/` apply only to certain files?
+A) Name the file after the folder || Not the mechanism.
+B*) Add `paths:` glob patterns in the rule file's YAML frontmatter || Path-scoped rules.
+C) It's impossible || It's supported.
+D) Put it in a subfolder named `only` || No.
+EXPLAIN: Path-scoped rules load when Claude works on matching files.
+TRAP: Assuming all rules always load.
+
+=== D3-036
+objective: 3.3
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Test files are spread across the repo (`**/*.test.ts`, `**/__tests__/**`). Where should test conventions go?
+A) A CLAUDE.md in every directory || Duplicated and missed.
+B) User memory || Not shared.
+C) The root CLAUDE.md only || Always loaded, even when irrelevant.
+D*) A path-scoped rule with globs matching test files || Matches by pattern regardless of location.
+EXPLAIN: Globs fit cross-cutting file types better than directory-based CLAUDE.md files.
+TRAP: Directory files for scattered file types.
+
+=== D3-037
+objective: 3.3
+difficulty: medium
+type: multi
+Q:
+Which TWO are benefits of path-specific rules? (Choose 2.)
+A) They replace the need for tests || No.
+B*) Conventions load only when relevant files are involved, saving context || Efficiency.
+C) They enforce rules deterministically like hooks || Still guidance.
+D*) Cross-cutting conventions (e.g. all migrations) can be targeted by glob wherever they live || Flexible targeting.
+E) They're executed as shell scripts || No.
+EXPLAIN: Rules are scoped guidance, not enforcement.
+TRAP: Treating rules as enforcement.
+
+=== D3-038
+objective: 3.3
+difficulty: hard
+type: single
+Q:
+A rule has `paths: ["src/api/**/*.ts"]`, but Claude doesn't apply it while editing `src/api/users/handler.ts`. What should you check first?
+A) Whether the file has tests || Unrelated.
+B*) That the file is in `.claude/rules/`, the frontmatter is valid YAML and the glob actually matches the path || Configuration correctness.
+C) The model version || Unlikely.
+D) Whether MCP is enabled || Unrelated.
+EXPLAIN: Most issues are file location, YAML syntax or glob mistakes.
+TRAP: Blaming the model before checking configuration.
+
+=== D3-039
+objective: 3.3
+difficulty: medium
+type: single
+Q:
+When is a subdirectory CLAUDE.md better than a path-scoped rule?
+A) For personal preferences || User memory.
+B) For file types spread across many directories || Rules fit better.
+C) Never || Sometimes.
+D*) When guidance applies to an entire self-contained directory (e.g. a package in a monorepo) || Directory-scoped context.
+EXPLAIN: Directory → subdirectory CLAUDE.md; file-pattern → rules.
+TRAP: Using one mechanism for everything.
+
+=== D3-040
+objective: 3.3
+difficulty: easy
+type: single
+Q:
+A rule file in `.claude/rules/` with no `paths` frontmatter…
+A*) Applies generally, like project memory || Unconditional rule.
+B) Causes an error || No.
+C) Is ignored || It loads.
+D) Applies only to Markdown files || No.
+EXPLAIN: Without paths, rules apply broadly.
+TRAP: Expecting implicit scoping.
+
+=== D3-041
+objective: 3.3
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Database migrations must follow strict conventions, but they're rarely edited. Where should the conventions live?
+A*) A path-scoped rule for `db/migrations/**` || Loaded only when relevant.
+B) Root CLAUDE.md || Loaded always; wasted context.
+C) In the PR template || Not loaded.
+D) In every migration file as comments || Scattered.
+EXPLAIN: Rare-but-strict conventions are ideal for path scoping.
+TRAP: Always-loaded rarely relevant guidance.
+
+=== D3-042
+objective: 3.3
+difficulty: hard
+type: multi
+Q:
+Which TWO situations require something stronger than a path-scoped rule? (Choose 2.)
+A*) Every changed Python file must pass the formatter || Needs a hook/CI check.
+B) Use descriptive test names || Guidance is fine.
+C) Document public functions || Guidance (plus review).
+D*) Files under `secrets/` must never be edited || Needs a permission deny rule/hook.
+E) Prefer functional components in React files || Guidance is fine.
+EXPLAIN: "Must" requirements need enforcement; style guidance fits rules.
+TRAP: Using rules as guarantees.
+
+=== D3-043
+objective: 3.3
+difficulty: medium
+type: single
+Q:
+Which glob matches all TypeScript test files anywhere in the repository?
+A) `*.test.ts` || Usually only the root level.
+B) `test/*.ts` || Only the test folder.
+C) `*.ts` || All TS files.
+D*) `**/*.test.ts` || Recursive match.
+EXPLAIN: `**` matches any directory depth.
+TRAP: Forgetting recursive globs.
+
+=== D3-044
+objective: 3.3
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A team's root CLAUDE.md has sections "Frontend", "Backend", "Infra", "Data". Most sessions touch one area. What's the best refactor?
+A) Move all to user memory || Not shared.
+B) Delete the infra section || Loses guidance.
+C) Leave it || Wastes context.
+D*) Move each section into a rule file scoped to that area's paths (keeping shared guidance in the root) || Relevance-based loading.
+EXPLAIN: Scope guidance to where it's relevant.
+TRAP: Always-loaded multi-area memory.
+
+=== D3-045
+objective: 3.3
+difficulty: easy
+type: single
+Q:
+Path-scoped rules are a form of…
+A) Authentication || No.
+B*) Conditional context loading || Guidance loaded by file match.
+C) MCP configuration || No.
+D) Deterministic enforcement || No.
+EXPLAIN: They decide when guidance enters context.
+TRAP: Thinking they enforce.
+
+=== D3-046
+objective: 3.3
+difficulty: hard
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Two rules match the same file and give conflicting instructions (one says tabs, another spaces). What's the right fix?
+A) Let Claude choose || Inconsistent output.
+B) Add a third rule saying "ignore conflicts" || Adds confusion.
+C) Delete both || Loses guidance.
+D*) Resolve the conflict in the rules: narrow globs or merge into one consistent rule, ideally enforced by a formatter || Remove ambiguity at the source.
+EXPLAIN: Conflicting guidance produces inconsistent behaviour; fix configuration (and enforce formatting with tools).
+TRAP: Hoping the model resolves conflicts.
+
+=== D3-047
+objective: 3.3
+difficulty: medium
+type: multi
+Q:
+Which TWO are good rule-file practices? (Choose 2.)
+A) Long essays on philosophy || Hard to apply.
+B) Secrets for convenience || Never.
+C) Duplicating the same rule in several files || Drift risk.
+D*) One topic per file with a descriptive filename || Maintainable.
+E*) Concrete, checkable instructions with short examples || Actionable.
+EXPLAIN: Focused, concrete, non-duplicated rules.
+TRAP: Rule sprawl.
+
+=== D3-048
+objective: 3.3
+difficulty: medium
+type: single
+Q:
+A rule scoped to `infra/**/*.tf` tells Claude to run `terraform fmt`. Claude sometimes forgets. What's the right enforcement?
+A*) Add a PostToolUse hook that runs `terraform fmt` on edited `.tf` files (and a CI check) || Deterministic.
+B) Move the rule to root CLAUDE.md || Still advisory.
+C) Remove the rule || Loses guidance.
+D) Make the rule text bold || Advisory.
+EXPLAIN: Rules guide; hooks/CI enforce.
+TRAP: Expecting guidance to be deterministic.
+
+=== D3-049
+objective: 3.3
+difficulty: easy
+type: single
+Q:
+Where are project rule files stored?
+A) `.github/rules` || No.
+B) `rules.json` at root || No.
+C*) `.claude/rules/` || Correct location.
+D) `~/.rules` || No.
+EXPLAIN: Project rules live in `.claude/rules/`.
+TRAP: Location confusion.
+
+=== D3-050
+objective: 3.3
+difficulty: hard
+type: single
+Q:
+You want a rule to apply to both `src/**/*.tsx` and `packages/*/src/**/*.tsx`. What's the cleanest approach?
+A) Two identical rule files || Duplication.
+B*) One rule file with both globs in its `paths` list || Multiple patterns supported.
+C) Use regex in the filename || No.
+D) Root CLAUDE.md instead || Always loaded.
+EXPLAIN: `paths` accepts multiple globs.
+TRAP: Duplicating rule files.
+
+=== D3-051
+objective: 3.3
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A developer complains Claude applies frontend conventions to backend Go files. The conventions are in a rule without `paths`. Fix?
+A) Add "only for frontend" in the text || Weak.
+B) Delete it || Loses guidance.
+C*) Add `paths` globs for frontend files so it loads only there || Scoping.
+D) Move to user memory || Not shared.
+EXPLAIN: Unscoped rules apply everywhere.
+TRAP: Forgetting `paths`.

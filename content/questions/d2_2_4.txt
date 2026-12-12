@@ -1,0 +1,239 @@
+=== D2-055
+objective: 2.4
+difficulty: easy
+type: single
+Q:
+Which file shares project-scoped MCP server configuration with a team in Claude Code?
+A) `CLAUDE.md` || Instructions, not MCP config.
+B) `~/.claude.json` only || That holds user/local configuration.
+C*) `.mcp.json` at the project root, committed to version control || Project scope.
+D) `.env` || Secrets, not MCP config.
+EXPLAIN: Project scope lives in `.mcp.json`; user and local scopes are stored in user configuration.
+TRAP: Mixing scopes.
+
+=== D2-056
+objective: 2.4
+difficulty: medium
+type: single
+Q:
+A team commits `.mcp.json` for a GitHub MCP server. How should the API token be supplied?
+A) Email it to the team || Insecure.
+B) Hard-code it in `.mcp.json` || Leaks secrets via git.
+C*) Reference an environment variable (e.g. `${GITHUB_TOKEN}`) so each developer supplies their own || Env var expansion.
+D) Put it in CLAUDE.md || Leaks it.
+EXPLAIN: `.mcp.json` supports environment variable expansion for secrets.
+TRAP: Committing credentials.
+
+=== D2-057
+objective: 2.4
+difficulty: medium
+type: multi
+Q:
+Which TWO are MCP server primitives (besides tools)? (Choose 2.)
+A) Hooks || A Claude Code concept.
+B*) Resources || Data the client can read.
+C) Skills || A Claude Code/agent concept.
+D) Subagents || Not an MCP primitive.
+E*) Prompts || Reusable prompt templates.
+EXPLAIN: MCP servers expose tools, resources and prompts.
+TRAP: Confusing MCP with Claude Code features.
+
+=== D2-058
+objective: 2.4
+difficulty: medium
+type: single
+Q:
+When should an MCP resource be used instead of a tool?
+A) For authentication || No.
+B) For actions with side effects || Tools.
+C*) For data the agent should be able to read as context (e.g. a schema or catalogue) without exploratory tool calls || Read-only context.
+D) Never; resources are deprecated || They're part of the spec.
+EXPLAIN: Resources expose readable content; tools perform operations.
+TRAP: Making everything a tool.
+
+=== D2-059
+objective: 2.4
+difficulty: easy
+type: single
+Q:
+Which transports are commonly used by MCP servers?
+A) FTP and SMTP || No.
+B) Only gRPC || No.
+C) WebRTC only || No.
+D*) stdio (local subprocess) and Streamable HTTP (remote) || Standard transports.
+EXPLAIN: Local servers usually run over stdio; remote over HTTP.
+TRAP: Assuming MCP requires HTTP.
+
+=== D2-060
+objective: 2.4
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A developer wants a personal MCP server (their notes app) available in all their projects but not shared with teammates. Which scope?
+A) Local scope in each project || Works but per project.
+B) Enterprise managed || Organisation-wide.
+C) Project (`.mcp.json`) || Shared with team.
+D*) User scope || Personal, across projects.
+EXPLAIN: User scope = personal and cross-project.
+TRAP: Committing personal servers.
+
+=== D2-061
+objective: 2.4
+difficulty: hard
+type: single
+Q:
+A team member clones a repo with `.mcp.json` and Claude Code asks for approval before using its servers. Why?
+A) MCP is disabled by default || Approval is the mechanism.
+B*) Project-scoped servers from shared files require user approval for security, since they can run commands || Trust prompt.
+C) A bug || Intended.
+D) The token expired || Not related.
+EXPLAIN: Project servers are approved per user before use.
+TRAP: Assuming shared config is auto-trusted.
+
+=== D2-062
+objective: 2.4
+difficulty: medium
+type: single
+Q:
+Which CLI command adds an MCP server to Claude Code?
+A) `/mcp install` || `/mcp` manages/inspects within a session.
+B*) `claude mcp add` (with options such as `--scope` and `--transport`) || Correct command.
+C) `npm install mcp` || Installs a package only.
+D) `claude add-server` || Not the command.
+EXPLAIN: `claude mcp add|list|get|remove` manage servers.
+TRAP: Guessing command names.
+
+=== D2-063
+objective: 2.4
+difficulty: hard
+type: multi
+scenario: Developer Productivity with Claude
+Q:
+An internal MCP server exposes `query_tickets`. The agent rarely uses it, preferring to grep exported files. Which TWO changes help most? (Choose 2.)
+A) Rename the server to "important" || Cosmetic.
+B*) Mention in CLAUDE.md that ticket data lives in the MCP server and should be queried there || Project guidance.
+C) Delete grep || Removes a key tool.
+D*) Improve the MCP tool's description: what data it covers, when it beats other approaches || Selection by description.
+E) Increase max_tokens || Irrelevant.
+EXPLAIN: Descriptions and project guidance drive tool choice.
+TRAP: Removing core tools.
+
+=== D2-064
+objective: 2.4
+difficulty: medium
+type: single
+Q:
+How are MCP tools typically named when exposed inside Claude Code / the Agent SDK?
+A*) With a prefix like `mcp__<server>__<tool>` || Namespacing avoids collisions.
+B) Exactly as the server names them, with no prefix || They are namespaced.
+C) With random IDs || No.
+D) By the user's email || No.
+EXPLAIN: The prefix is used in allow/deny rules and hook matchers.
+TRAP: Writing permission rules with the bare tool name.
+
+=== D2-065
+objective: 2.4
+difficulty: medium
+type: single
+Q:
+In the Agent SDK, how do you give an agent access to an MCP server?
+A) Use the Batch API || Unrelated.
+B) Paste the server code into the prompt || No.
+C) MCP isn't supported in the SDK || It is.
+D*) Configure `mcp_servers` in `ClaudeAgentOptions` and allow its tools (e.g. `mcp__name__tool`) || SDK configuration.
+EXPLAIN: The SDK connects to configured MCP servers and exposes their tools.
+TRAP: Forgetting to allow MCP tools when restricting tools.
+
+=== D2-066
+objective: 2.4
+difficulty: easy
+type: single
+Q:
+What problem does MCP primarily solve?
+A) Replacing HTTP || No.
+B*) A standard way to connect AI applications to external tools and data, instead of custom integrations for each app || Standard integration protocol.
+C) Training models faster || No.
+D) Encrypting prompts || No.
+EXPLAIN: Build a server once; use it from any MCP-capable host.
+TRAP: Thinking MCP is Claude-only.
+
+=== D2-067
+objective: 2.4
+difficulty: hard
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A team's `.mcp.json` server works for one developer but fails for others with "command not found". What's the likely cause?
+A) Claude Code version mismatch only || Possible but less likely.
+B) MCP doesn't work on teams || It does.
+C*) The config references a local path or binary only that developer has; use portable commands (e.g. `npx`/`uvx` packages or repo-relative scripts) and document prerequisites || Portability.
+D) Too many tools || Unrelated.
+EXPLAIN: Shared configuration must be portable.
+TRAP: Machine-specific paths in shared config.
+
+=== D2-068
+objective: 2.4
+difficulty: medium
+type: single
+Q:
+How can you check which MCP servers are connected and their status inside a Claude Code session?
+A) `/compact` || Compacts context.
+B) `/clear` || Clears context.
+C*) `/mcp` || Shows server status and lets you manage connections/authentication.
+D) `/help` || General help.
+EXPLAIN: `/mcp` inside a session; `claude mcp list` from the shell.
+TRAP: Not knowing the inspection commands.
+
+=== D2-069
+objective: 2.4
+difficulty: medium
+type: multi
+Q:
+Which TWO are good practices when building an MCP server for an enterprise database? (Choose 2.)
+A*) Use a read-only connection/role for query tools || Enforced safety.
+B) Return all rows of every table by default || Context bloat.
+C) Put credentials in tool descriptions || Leaks secrets.
+D*) Expose the schema as a resource and offer task-shaped tools with clear descriptions || Efficient, accurate use.
+E) Provide a single `execute(sql)` tool with full write access || Dangerous.
+EXPLAIN: Safety and usability by design.
+TRAP: Generic, over-privileged tools.
+
+=== D2-070
+objective: 2.4
+difficulty: easy
+type: single
+Q:
+In MCP terminology, what is the "host"?
+A) The MCP server process || Server.
+B) The database server || That's a backend.
+C*) The AI application (e.g. Claude Code, Claude Desktop) that manages MCP clients || Host application.
+D) The DNS host || No.
+EXPLAIN: Host → clients (one per server) → servers.
+TRAP: Mixing up host, client and server.
+
+=== D2-071
+objective: 2.4
+difficulty: hard
+type: single
+Q:
+A remote MCP server requires OAuth. How do users typically authenticate in Claude Code?
+A) Paste the password into chat || Never.
+B) Remote servers can't use OAuth || They can.
+C*) Use `/mcp` to start the authentication flow for that server || Built-in auth handling.
+D) Edit CLAUDE.md with the token || Leaks it.
+EXPLAIN: Claude Code supports OAuth for remote servers via `/mcp`.
+TRAP: Putting tokens in chat or files.
+
+=== D2-072
+objective: 2.4
+difficulty: medium
+type: single
+Q:
+Which is the best reason to prefer an existing community MCP server over building a custom one?
+A*) It already integrates the system you need; review its permissions/code and use it rather than rebuilding || Avoid duplication, but vet it.
+B) Custom servers aren't allowed || They are.
+C) Community servers are faster || Not inherent.
+D) Community servers are always more secure || Not guaranteed.
+EXPLAIN: Reuse when suitable; vet for security and scope.
+TRAP: Trusting unreviewed servers blindly.

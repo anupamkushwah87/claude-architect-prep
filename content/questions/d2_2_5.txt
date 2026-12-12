@@ -1,0 +1,241 @@
+=== D2-073
+objective: 2.5
+difficulty: easy
+type: single
+Q:
+Which built-in tool finds files by name pattern (e.g. `**/*.test.ts`)?
+A) Edit || Modifies a file.
+B) Read || Reads a file.
+C*) Glob || Matches file paths by pattern.
+D) Grep || Searches file contents.
+EXPLAIN: Glob for paths; Grep for contents.
+TRAP: Using Grep to find filenames.
+
+=== D2-074
+objective: 2.5
+difficulty: easy
+type: single
+Q:
+Which built-in tool searches file contents with regular expressions?
+A) Glob || Path matching.
+B) WebFetch || Fetches URLs.
+C*) Grep || Content search.
+D) Write || Creates files.
+EXPLAIN: Grep finds where code patterns appear.
+TRAP: Reading every file to search.
+
+=== D2-075
+objective: 2.5
+difficulty: medium
+type: single
+Q:
+To change one function in a 2,000-line file, which tool is most appropriate?
+A) Write (rewrite the whole file) || Risky and token-heavy.
+B) Bash with `echo >` || Overwrites the file.
+C) Glob || Doesn't edit.
+D*) Edit (targeted string replacement) || Precise, smaller change.
+EXPLAIN: Edit makes targeted changes; Write is for new files or full rewrites.
+TRAP: Full-file rewrites for small changes.
+
+=== D2-076
+objective: 2.5
+difficulty: medium
+type: single
+Q:
+An Edit fails because `old_string` appears multiple times in the file. What's the right approach?
+A*) Include more surrounding context in `old_string` to make it unique (or use replace-all if every occurrence should change) || Uniqueness requirement.
+B) Use Write to overwrite the file || Overkill.
+C) Use Grep || Doesn't edit.
+D) Delete the duplicates || Changes behaviour.
+EXPLAIN: Edit requires a unique match unless replacing all occurrences.
+TRAP: Falling back to whole-file writes.
+
+=== D2-077
+objective: 2.5
+difficulty: medium
+type: multi
+Q:
+Which TWO tool sequences are efficient for understanding where a function is used? (Choose 2.)
+A*) Glob for likely files, then Grep within them || Narrowing first.
+B*) Grep for the function name, then Read the relevant files/sections || Targeted.
+C) Bash `cat` every file || Wasteful.
+D) Write a new file listing all functions || Unnecessary.
+E) Read every file in the repo || Wasteful.
+EXPLAIN: Search, then read selectively.
+TRAP: Reading the whole repo.
+
+=== D2-078
+objective: 2.5
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Claude used Bash `sed -i` to modify files and introduced subtle errors. What's a better default?
+A) Use Write for everything || Loses precision.
+B) Disable Bash || May be needed for tests.
+C*) Prefer the Edit tool for file changes: precise, reviewable diffs || Purpose-built.
+D) Keep using sed || Hard to review.
+EXPLAIN: Use dedicated tools for file operations; Bash for running programs.
+TRAP: Shell editing for code changes.
+
+=== D2-079
+objective: 2.5
+difficulty: easy
+type: single
+Q:
+Which tool should Claude use to run the test suite?
+A*) Bash || Runs commands.
+B) Glob || Finds paths.
+C) Read || Reads files.
+D) Grep || Searches.
+EXPLAIN: Bash executes programs like test runners and builds.
+TRAP: None — basic mapping.
+
+=== D2-080
+objective: 2.5
+difficulty: hard
+type: single
+Q:
+A 15,000-line log file needs inspecting for one error. What's the most efficient approach?
+A) Glob the log directory || Finds files only.
+B) Write it to a new file || Pointless.
+C*) Grep for the error pattern (with context lines), then Read only the relevant range || Targeted.
+D) Read the whole file || Floods context.
+EXPLAIN: Search first; read specific ranges (Read supports offset/limit).
+TRAP: Reading large files whole.
+
+=== D2-081
+objective: 2.5
+difficulty: medium
+type: single
+Q:
+Why must Claude typically Read a file before Editing it in Claude Code?
+A*) Edits are based on exact current content; reading ensures the replacement matches what's actually there || Prevents blind edits.
+B) Read creates a backup || No.
+C) It's a licensing requirement || No.
+D) Edit needs the file's encoding only || Not the reason.
+EXPLAIN: Read-before-edit avoids stale or incorrect replacements.
+TRAP: Editing from memory.
+
+=== D2-082
+objective: 2.5
+difficulty: medium
+type: multi
+scenario: Code Generation with Claude Code
+Q:
+Which TWO tasks are best done with Write rather than Edit? (Choose 2.)
+A*) Creating a new test file || New file.
+B) Changing one import line || Edit.
+C) Renaming a variable in one function of a large file || Edit.
+D) Fixing a typo in a README || Edit.
+E*) Replacing a small generated config file entirely with new content || Full rewrite is simpler.
+EXPLAIN: Write for new files or complete rewrites; Edit for targeted changes.
+TRAP: Using Write for small changes.
+
+=== D2-083
+objective: 2.5
+difficulty: hard
+type: single
+scenario: Developer Productivity with Claude
+Q:
+Claude needs to find all TODO comments in TypeScript files but not in `node_modules`. What's the best approach?
+A) Glob `**/*` then Read || Wasteful.
+B*) Grep for "TODO" restricted to `*.ts` files (respecting ignore patterns / excluding node_modules) || Precise search.
+C) Read all files || Wasteful.
+D) Bash `find / -name "*.ts"` || Searches the whole system.
+EXPLAIN: Combine content patterns and file filters.
+TRAP: Unscoped searches.
+
+=== D2-084
+objective: 2.5
+difficulty: easy
+type: single
+Q:
+Which tool lists files matching `src/**/*.py`?
+A*) Glob || Path patterns.
+B) Grep || Content search.
+C) Write || No.
+D) Edit || No.
+EXPLAIN: Glob returns matching paths.
+TRAP: Confusing Glob and Grep.
+
+=== D2-085
+objective: 2.5
+difficulty: medium
+type: single
+Q:
+Which statement about built-in tools and permissions in Claude Code is correct?
+A) Edit is read-only || No.
+B*) Read-only tools (Read, Grep, Glob) are generally low-risk, while Edit/Write/Bash usually require permission unless allowed by rules or mode || Risk-based permissions.
+C) Bash never requires approval || It often does.
+D) All tools always run without approval || Depends on mode/rules.
+EXPLAIN: Permissions follow risk; configure allow/deny rules thoughtfully.
+TRAP: Blanket permissions.
+
+=== D2-086
+objective: 2.5
+difficulty: hard
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+A CI job only needs Claude to review code and output comments. Which `--allowedTools` set is most appropriate?
+A*) Read, Grep, Glob (and perhaps a specific read-only Bash command like `git diff`) || Least privilege for review.
+B) All tools || Unnecessary risk.
+C) Bash only || Over-broad.
+D) Write and Edit only || Can't explore.
+EXPLAIN: Review jobs should be read-only.
+TRAP: Giving CI agents write access unnecessarily.
+
+=== D2-087
+objective: 2.5
+difficulty: medium
+type: single
+Q:
+An agent tries to understand a project's conventions. Which first step is most efficient?
+A*) Read CLAUDE.md/README and config files, then Grep/Glob for representative examples || Targeted discovery.
+B) Run the full test suite first || Not about conventions.
+C) Read every source file || Wasteful.
+D) Write a summary without reading || Hallucination.
+EXPLAIN: Start from documentation and targeted samples.
+TRAP: Unfocused exploration.
+
+=== D2-088
+objective: 2.5
+difficulty: medium
+type: multi
+Q:
+Which TWO statements about Read are correct? (Choose 2.)
+A) It only works on files under 10 lines || No.
+B) It modifies files || No.
+C) It searches contents || That's Grep.
+D*) It reads images and PDFs as well as text in Claude Code || Multimodal reading.
+E*) It can read a range of a file (offset/limit) || Useful for big files.
+EXPLAIN: Read is flexible but should be targeted for large files.
+TRAP: Assuming Read is text-only or all-or-nothing.
+
+=== D2-089
+objective: 2.5
+difficulty: easy
+type: single
+Q:
+What's the main risk of using Bash `cat` for reading files instead of the Read tool?
+A) `cat` is slower always || Not the point.
+B) `cat` can't read text || It can.
+C*) It bypasses the purpose-built tool, which handles large files, ranges and permissions more cleanly || Dedicated tools are preferred.
+D) None || There are downsides.
+EXPLAIN: Prefer dedicated tools for file operations.
+TRAP: Shell-first habits.
+
+=== D2-090
+objective: 2.5
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+After making edits, how should Claude verify they work?
+A) Assume success || Risky.
+B*) Run the relevant tests/linters/type checks with Bash and inspect results || Real verification.
+C) Re-read the files only || Doesn't execute.
+D) Ask the user to verify always || Offloads work.
+EXPLAIN: Verification through execution closes the loop.
+TRAP: Skipping verification.

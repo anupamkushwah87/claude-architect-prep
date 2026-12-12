@@ -1,0 +1,189 @@
+=== D5-001
+objective: 5.1
+difficulty: easy
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+In a long support conversation, the agent forgets the refund amount agreed 40 turns ago after history is summarised. What's the best fix?
+A) Use a bigger model || Doesn't restore lost facts.
+B) Never summarise || Context eventually overflows.
+C*) Keep a persistent "case facts" block (IDs, amounts, commitments) outside the summarised history and include it in every request || Critical facts survive summarisation.
+D) Ask the customer again || Poor experience.
+EXPLAIN: Separate durable facts from compressible conversation.
+TRAP: Relying on summaries to keep exact numbers.
+
+=== D5-002
+objective: 5.1
+difficulty: medium
+type: single
+Q:
+What is the "lost in the middle" effect?
+A) Tools fail in long conversations || No.
+B) Messages get deleted by the API || No.
+C) Caching stops working mid-conversation || No.
+D*) Information in the middle of a long context can be used less reliably than information at the beginning or end || Position matters.
+EXPLAIN: Put key information where it's prominent and restate key facts near the task.
+TRAP: Assuming uniform attention over long contexts.
+
+=== D5-003
+objective: 5.1
+difficulty: medium
+type: multi
+Q:
+Which TWO practices preserve critical information in long interactions? (Choose 2.)
+A*) Extract key facts into a structured block that's always included || Durable state.
+B) Keep every raw tool output forever || Context bloat.
+C*) Trim verbose tool outputs to the relevant fields before adding them to history || Less noise.
+D) Drop the system prompt after the first turn || Loses instructions.
+E) Summarise numbers as "about" values || Loses precision.
+EXPLAIN: Structured facts and lean history.
+TRAP: Vague summaries of precise data.
+
+=== D5-004
+objective: 5.1
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A summarisation step converts "refund of $127.40 approved for order #88123 on 2026-11-02" into "customer got a refund recently". What's the design flaw?
+A) Refunds shouldn't be mentioned || They must be.
+B) Summaries should be in JSON only || Partly helpful but not the core point.
+C) The summary is too long || It's too lossy.
+D*) Summaries compress away exact values; transactional details should be stored as structured facts, not left to free-text summaries || Precision loss.
+EXPLAIN: Exact values (amounts, dates, IDs) need structured preservation.
+TRAP: Trusting progressive summaries with precise data.
+
+=== D5-005
+objective: 5.1
+difficulty: easy
+type: single
+Q:
+Why should tool results be trimmed before entering conversation history?
+A) Trimming makes tools faster || Not directly.
+B*) Irrelevant fields consume context and dilute attention to what matters || Efficiency and focus.
+C) It's required for caching || No.
+D) The API rejects long results || Not necessarily.
+EXPLAIN: Return only what the agent needs.
+TRAP: Raw payload accumulation.
+
+=== D5-006
+objective: 5.1
+difficulty: medium
+type: single
+Q:
+Where should key instructions and the most important facts be placed in a long prompt?
+A) Buried in the middle || Least reliable.
+B*) Prominently — e.g. long documents first and the query/instructions at the end, with key facts restated near the task || Placement matters.
+C) Only in tool descriptions || Not for general facts.
+D) Randomly || No.
+EXPLAIN: Long-context tips: documents at the top, question at the bottom.
+TRAP: Ignoring placement.
+
+=== D5-007
+objective: 5.1
+difficulty: hard
+type: single
+Q:
+An agent handles a 3-hour session with many tool calls. Which combination best manages context?
+A*) Lean tool outputs, a persistent facts block, periodic summarisation of resolved sub-tasks, and context editing/compaction when approaching limits || Layered strategy.
+B) Restart every 10 minutes with no memory || Loses continuity.
+C) Do nothing; context is large || Degrades.
+D) Store everything in the system prompt || Static and bloated.
+EXPLAIN: Several complementary techniques.
+TRAP: Single-technique thinking.
+
+=== D5-008
+objective: 5.1
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A customer raises three issues in one conversation. Midway, the agent addresses only the latest. What helps most?
+A*) Track open issues in structured state and check it before closing the conversation || Explicit tracking.
+B) Ask the customer to list issues again at the end || Burdens customer.
+C) Longer system prompt || Doesn't track issues.
+D) Use a faster model || Unrelated.
+EXPLAIN: Multi-issue sessions need explicit state.
+TRAP: Implicit tracking in free text.
+
+=== D5-009
+objective: 5.1
+difficulty: easy
+type: single
+Q:
+Which information is MOST important to preserve verbatim when compressing a support conversation?
+A) Typos || No.
+B*) Identifiers, amounts, dates, commitments and verified facts || Exact details matter.
+C) Greetings || Low value.
+D) The agent's phrasing || Low value.
+EXPLAIN: Preserve facts that drive actions.
+TRAP: Preserving style over substance.
+
+=== D5-010
+objective: 5.1
+difficulty: medium
+type: multi
+Q:
+Which TWO are server-side or SDK mechanisms that help with long conversations on the Claude API? (Choose 2.)
+A) Automatic memory of all past conversations || No.
+B) Temperature scheduling || No.
+C) Unlimited context on all models || No.
+D*) Server-side compaction (beta) that summarises earlier context near a threshold || Managed summarisation.
+E*) Context editing that clears old tool results (beta) || Removes stale tool outputs.
+EXPLAIN: Know the available mechanisms, and still keep critical facts structured.
+TRAP: Assuming infinite context.
+
+=== D5-011
+objective: 5.1
+difficulty: hard
+type: single
+Q:
+After enabling server-side compaction, a developer appends only `response.content[0].text` to history. What goes wrong?
+A) Costs drop || No.
+B*) Compaction blocks are dropped, so the API can't replace compacted history correctly on the next request — append the full `response.content` || Preserve all blocks.
+C) The model refuses || No.
+D) Nothing || Compaction state is lost.
+EXPLAIN: Always append the full content list.
+TRAP: Text-only history.
+
+=== D5-012
+objective: 5.1
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+A coordinator's context fills with subagent reports. What's the best approach?
+A) Pass every full report forward forever || Bloat.
+B) Use one subagent || Loses parallelism.
+C) Delete reports || Loses information.
+D*) Ask subagents for compact structured results and keep a running synthesis state; store full reports externally if needed || Compact state.
+EXPLAIN: Coordinators should hold structured summaries, not raw dumps.
+TRAP: Unbounded accumulation.
+
+=== D5-013
+objective: 5.1
+difficulty: easy
+type: single
+Q:
+What does a "case facts" block typically contain?
+A) The model's personality || No.
+B) Marketing copy || No.
+C*) A concise, structured list of verified facts and commitments for the current case || Durable essentials.
+D) The entire transcript || No.
+EXPLAIN: Included in each request; updated as facts change.
+TRAP: Confusing with summaries.
+
+=== D5-014
+objective: 5.1
+difficulty: hard
+type: multi
+scenario: Customer Support Resolution Agent
+Q:
+A long conversation's facts block grows to 3,000 tokens of minor details. Which TWO practices keep it useful? (Choose 2.)
+A*) Mark resolved items as closed (or move them to an archive) || Keeps active state small.
+B) Add every customer remark || Noise.
+C*) Keep only facts needed for future actions and decisions || Relevance.
+D) Never update it || Stale.
+E) Duplicate it in the system prompt and messages || Waste.
+EXPLAIN: Curate the facts block.
+TRAP: Turning the facts block into another transcript.

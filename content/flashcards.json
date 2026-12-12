@@ -1,0 +1,1066 @@
+[
+ {
+  "id": "FC-001",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Agentic loop",
+  "back": "Call the model → if `stop_reason == \"tool_use\"`, run each requested tool → append the assistant content and `tool_result` blocks → call again; stop on `end_turn` or a safety cap."
+ },
+ {
+  "id": "FC-002",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "`stop_reason: \"tool_use\"`",
+  "back": "The model is requesting one or more client tool calls; execute them and return results."
+ },
+ {
+  "id": "FC-003",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "`stop_reason: \"end_turn\"`",
+  "back": "The model finished its turn naturally — the normal completion signal."
+ },
+ {
+  "id": "FC-004",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "`stop_reason: \"max_tokens\"`",
+  "back": "Output was cut off at the token limit — treat as incomplete."
+ },
+ {
+  "id": "FC-005",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "`stop_reason: \"refusal\"`",
+  "back": "A safety classifier declined the request (HTTP 200). Check before reading content; consider server-side fallbacks."
+ },
+ {
+  "id": "FC-006",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "`stop_reason: \"pause_turn\"`",
+  "back": "A long server-tool turn was paused; resend with the assistant content appended to continue."
+ },
+ {
+  "id": "FC-007",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Hub-and-spoke",
+  "back": "A coordinator (hub) delegates to subagents (spokes) and integrates results; all communication routes through the hub."
+ },
+ {
+  "id": "FC-008",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Context isolation (subagents)",
+  "back": "Each subagent works in its own fresh context; only its final result returns to the parent."
+ },
+ {
+  "id": "FC-009",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Prompt chaining",
+  "back": "Fixed sequence of steps where each output feeds the next; validate between steps."
+ },
+ {
+  "id": "FC-010",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Routing workflow",
+  "back": "Classify the input first, then send it to a specialised prompt/handler."
+ },
+ {
+  "id": "FC-011",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Orchestrator–workers",
+  "back": "An LLM decides subtasks dynamically and delegates them to workers."
+ },
+ {
+  "id": "FC-012",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Parallelisation: sectioning vs voting",
+  "back": "Sectioning splits independent parts; voting runs the same task several times and combines results."
+ },
+ {
+  "id": "FC-013",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Programmatic enforcement",
+  "back": "Code (gates, hooks, tool checks) guarantees a rule; prompts only make it likely."
+ },
+ {
+  "id": "FC-014",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Handoff package",
+  "back": "Structured summary passed to a human/agent: identity, issue, verified facts, actions taken, reason for handoff, suggested next step."
+ },
+ {
+  "id": "FC-015",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Case facts block",
+  "back": "Compact structured list of verified facts and commitments included in every request so they survive summarisation."
+ },
+ {
+  "id": "FC-016",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Provenance",
+  "back": "Traceable origin (source, date, quote) of each claim, carried from subagent to final report."
+ },
+ {
+  "id": "FC-017",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Calibration",
+  "back": "Stated confidence levels match observed accuracy on labelled data."
+ },
+ {
+  "id": "FC-018",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Stratified sampling",
+  "back": "Sampling within each segment (document type, field) so small segments are measured."
+ },
+ {
+  "id": "FC-019",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Least privilege (tools)",
+  "back": "Each agent receives only the tools and permissions its role needs."
+ },
+ {
+  "id": "FC-020",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Idempotent step",
+  "back": "Safe to run twice with the same effect — key for retries and crash recovery."
+ },
+ {
+  "id": "FC-021",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "State manifest",
+  "back": "A file recording completed tasks/outputs so a long job can resume after a crash."
+ },
+ {
+  "id": "FC-022",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Lost in the middle",
+  "back": "Information in the middle of long contexts can be used less reliably — place key facts prominently."
+ },
+ {
+  "id": "FC-023",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Context degradation",
+  "back": "Late in long sessions the model drifts to generic patterns instead of specifics it saw earlier."
+ },
+ {
+  "id": "FC-024",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Partial result",
+  "back": "Output covering what succeeded plus explicit notes about what failed or is missing."
+ },
+ {
+  "id": "FC-025",
+  "deck": "Terminology",
+  "domain": 1,
+  "front": "Structured error",
+  "back": "Error with category, retryable flag and actionable message, returned so the model can recover."
+ },
+ {
+  "id": "FC-026",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Where do tool results go?",
+  "back": "In the next **user** message as `tool_result` blocks with matching `tool_use_id`s — all results for one turn in one message."
+ },
+ {
+  "id": "FC-027",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "`is_error: true`",
+  "back": "Marks a `tool_result` as a failure so Claude can retry, choose another path or explain."
+ },
+ {
+  "id": "FC-028",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "`tool_choice` modes",
+  "back": "`auto` (model decides), `none` (no tools), `any` (must call some tool), `tool` (specific tool). Forced `any`/`tool` return 400 on some current models (e.g. Opus 5.5, Sonnet 5.5)."
+ },
+ {
+  "id": "FC-029",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Guaranteed JSON output",
+  "back": "Structured outputs: `output_config: {format: {type: \"json_schema\", schema: …}}` or `client.messages.parse(output_format=Model)`."
+ },
+ {
+  "id": "FC-030",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "`strict: true` on a tool",
+  "back": "Tool *inputs* are guaranteed to match the input schema."
+ },
+ {
+  "id": "FC-031",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Strict schema requirements",
+  "back": "`additionalProperties: false` on objects and all properties listed in `required` (use nullable types for optional values)."
+ },
+ {
+  "id": "FC-032",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Structured output ≠ correct data",
+  "back": "Schemas guarantee shape, not truth: still validate business rules (totals, dates) and retry with feedback."
+ },
+ {
+  "id": "FC-033",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Retry with feedback",
+  "back": "Send the previous output plus the specific failed checks; bound retries (e.g. 2) then route to humans."
+ },
+ {
+  "id": "FC-034",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Message Batches: cost",
+  "back": "About 50% of standard price; asynchronous."
+ },
+ {
+  "id": "FC-035",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Message Batches: timing",
+  "back": "Most finish quickly but can take up to 24 hours; results downloadable for 29 days."
+ },
+ {
+  "id": "FC-036",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Message Batches: matching",
+  "back": "Results can return in any order — match by `custom_id`."
+ },
+ {
+  "id": "FC-037",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Message Batches: limits",
+  "back": "Up to 100,000 requests or 256 MB per batch; each request independent (no interactive tool loop)."
+ },
+ {
+  "id": "FC-038",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "When not to batch",
+  "back": "Anything a person or pipeline is waiting on (PR checks, chat)."
+ },
+ {
+  "id": "FC-039",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Prompt caching basics",
+  "back": "Prefix-based: stable content first (tools → system → messages), variable content last; check `cache_read_input_tokens`."
+ },
+ {
+  "id": "FC-040",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Adaptive thinking",
+  "back": "`thinking: {type: \"adaptive\"}` — model decides how much to think; control depth with `output_config.effort`."
+ },
+ {
+  "id": "FC-041",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Effort parameter",
+  "back": "`output_config: {effort: \"low\"|\"medium\"|\"high\"|\"xhigh\"|\"max\"}`; Opus 5.5 defaults to `medium`."
+ },
+ {
+  "id": "FC-042",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Prefill on current models",
+  "back": "Not supported — use structured outputs or instructions instead."
+ },
+ {
+  "id": "FC-043",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Server-side compaction",
+  "back": "Beta: API summarises earlier context near a threshold; append the full `response.content` each turn to keep compaction blocks."
+ },
+ {
+  "id": "FC-044",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Context editing",
+  "back": "Beta mechanism to clear old tool results from long conversations."
+ },
+ {
+  "id": "FC-045",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Memory tool",
+  "back": "Lets agents read/write files in a memory directory your app hosts — persistent notes across contexts."
+ },
+ {
+  "id": "FC-046",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Citations",
+  "back": "Enable on supplied documents to get answers that reference the supporting passages."
+ },
+ {
+  "id": "FC-047",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Few-shot best practice",
+  "back": "3–5 diverse, relevant examples in `<example>` tags, covering edge cases."
+ },
+ {
+  "id": "FC-048",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "XML tags in prompts",
+  "back": "Separate data (`<document>`) from instructions; reduces confusion and injection risk."
+ },
+ {
+  "id": "FC-049",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Model refusal fallback",
+  "back": "`client.beta.messages.create(..., betas=[\"server-side-fallback-2026-07-01\"], fallbacks=\"default\")` retries a refused request on a fallback model."
+ },
+ {
+  "id": "FC-050",
+  "deck": "Claude API",
+  "domain": 4,
+  "front": "Never put API keys in…",
+  "back": "Frontend code, CLAUDE.md, `.mcp.json`, prompts or logs — use backend env vars / secret stores."
+ },
+ {
+  "id": "FC-051",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "MCP in one sentence",
+  "back": "An open protocol that lets AI applications connect to tools and data through standard servers."
+ },
+ {
+  "id": "FC-052",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Host / client / server",
+  "back": "Host = AI app (Claude Code); client = one connection per server inside the host; server = exposes capabilities."
+ },
+ {
+  "id": "FC-053",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "MCP primitives",
+  "back": "Tools (actions), Resources (readable data), Prompts (templates)."
+ },
+ {
+  "id": "FC-054",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Transports",
+  "back": "stdio for local subprocess servers; Streamable HTTP for remote servers."
+ },
+ {
+  "id": "FC-055",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Tool execution error in MCP",
+  "back": "Return a result with `isError: true` and an actionable message (not a protocol error)."
+ },
+ {
+  "id": "FC-056",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Protocol error vs execution error",
+  "back": "JSON-RPC errors for protocol problems (unknown tool); `isError` results for business/tool failures the model should see."
+ },
+ {
+  "id": "FC-057",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Python SDK server class (mcp 2.x)",
+  "back": "`from mcp.server.mcpserver import MCPServer` (renamed from FastMCP); decorate with `@server.tool()`, `@server.resource(uri)`, `@server.prompt()`."
+ },
+ {
+  "id": "FC-058",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Surfacing a message from a Python MCP tool",
+  "back": "Raise `ToolError(\"…\")`; other exceptions become a generic error message."
+ },
+ {
+  "id": "FC-059",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Project-scoped MCP config",
+  "back": "`.mcp.json` at repo root, committed; servers need user approval."
+ },
+ {
+  "id": "FC-060",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Secrets in `.mcp.json`",
+  "back": "Use environment variable expansion like `${GITHUB_TOKEN}` — never hard-code."
+ },
+ {
+  "id": "FC-061",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "User-scoped MCP server",
+  "back": "Personal servers available in all your projects; not shared."
+ },
+ {
+  "id": "FC-062",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Add a server",
+  "back": "`claude mcp add <name> …` (with `--scope`, `--transport`); list with `claude mcp list`."
+ },
+ {
+  "id": "FC-063",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Inspect servers in-session",
+  "back": "`/mcp` — status and OAuth authentication."
+ },
+ {
+  "id": "FC-064",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "MCP tool naming in Claude Code",
+  "back": "`mcp__<server>__<tool>` — use in permission rules and hook matchers."
+ },
+ {
+  "id": "FC-065",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Resource vs tool",
+  "back": "Resource: read-only context (schema, catalogue). Tool: performs an operation."
+ },
+ {
+  "id": "FC-066",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Database MCP safety",
+  "back": "Read-only connection/role, SELECT-only validation, parameterised queries, row limits."
+ },
+ {
+  "id": "FC-067",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Agent SDK + MCP",
+  "back": "Configure `mcp_servers` in `ClaudeAgentOptions` and allow `mcp__name__tool` tools."
+ },
+ {
+  "id": "FC-068",
+  "deck": "MCP",
+  "domain": 2,
+  "front": "Testing an MCP server",
+  "back": "`async with Client(server) as c:` in-process; `await c.call_tool(name, args)`; check `result.is_error`."
+ },
+ {
+  "id": "FC-069",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "What drives tool selection most?",
+  "back": "The description: purpose, when (and when not) to use it, parameters with formats/examples, outputs, limits."
+ },
+ {
+  "id": "FC-070",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Overlapping tools",
+  "back": "Rewrite descriptions to separate purposes, or split/merge tools; vague similar descriptions cause misrouting."
+ },
+ {
+  "id": "FC-071",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Empty result vs failure",
+  "back": "Return `{results: [], status: ok}` for no matches; an error result for failures. Never collapse them."
+ },
+ {
+  "id": "FC-072",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Ambiguous lookup results",
+  "back": "Return all candidates with distinguishing fields and an ambiguity flag so the agent can ask."
+ },
+ {
+  "id": "FC-073",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Error categories",
+  "back": "validation (fix input), not_found, permission (non-retryable), transient (retry later), business rule."
+ },
+ {
+  "id": "FC-074",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Verbose tool output",
+  "back": "Return only relevant fields; offer a separate detail/fetch tool (progressive disclosure)."
+ },
+ {
+  "id": "FC-075",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Too many tools",
+  "back": "Selection degrades — scope tools per agent, consolidate task-level tools, improve descriptions."
+ },
+ {
+  "id": "FC-076",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Irreversible tools",
+  "back": "Clarify in description, confirm intent, enforce approval in code."
+ },
+ {
+  "id": "FC-077",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Opaque codes in outputs",
+  "back": "Return meaningful values (\"shipped\") or document codes."
+ },
+ {
+  "id": "FC-078",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Glob vs Grep",
+  "back": "Glob matches file *paths*; Grep searches file *contents*."
+ },
+ {
+  "id": "FC-079",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Edit vs Write",
+  "back": "Edit: targeted unique string replacement in an existing file. Write: new file or full rewrite."
+ },
+ {
+  "id": "FC-080",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Edit fails: multiple matches",
+  "back": "Add surrounding context to make `old_string` unique, or use replace-all deliberately."
+ },
+ {
+  "id": "FC-081",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Large file inspection",
+  "back": "Grep for the pattern, then Read only the relevant range (offset/limit)."
+ },
+ {
+  "id": "FC-082",
+  "deck": "Tool design",
+  "domain": 2,
+  "front": "Bash role",
+  "back": "Run programs: tests, builds, git. Prefer dedicated tools for reading/editing files."
+ },
+ {
+  "id": "FC-083",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Team conventions location",
+  "back": "Project `CLAUDE.md` (or `.claude/CLAUDE.md`), committed."
+ },
+ {
+  "id": "FC-084",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Personal cross-project preferences",
+  "back": "`~/.claude/CLAUDE.md`."
+ },
+ {
+  "id": "FC-085",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Subdirectory CLAUDE.md",
+  "back": "Scoped guidance for a subtree; loaded when Claude works with files there."
+ },
+ {
+  "id": "FC-086",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Modular memory",
+  "back": "`@path` imports and `.claude/rules/*.md` topic files."
+ },
+ {
+  "id": "FC-087",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "`/memory` vs `/init`",
+  "back": "`/memory` edits memory files; `/init` generates a starting CLAUDE.md."
+ },
+ {
+  "id": "FC-088",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Path-scoped rules",
+  "back": "`.claude/rules/x.md` with YAML `paths:` globs — loaded only for matching files."
+ },
+ {
+  "id": "FC-089",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Rule without `paths`",
+  "back": "Applies generally, like project memory."
+ },
+ {
+  "id": "FC-090",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Glob for all TS tests",
+  "back": "`**/*.test.ts`."
+ },
+ {
+  "id": "FC-091",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Skills location",
+  "back": "`.claude/skills/<name>/SKILL.md` (project) or `~/.claude/skills/` (user)."
+ },
+ {
+  "id": "FC-092",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Skill auto-invocation",
+  "back": "Driven by the frontmatter `description`."
+ },
+ {
+  "id": "FC-093",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Prevent auto-invocation",
+  "back": "`disable-model-invocation: true` — user must run `/name`."
+ },
+ {
+  "id": "FC-094",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Isolate a heavy skill",
+  "back": "`context: fork` runs it in a forked subagent context."
+ },
+ {
+  "id": "FC-095",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Limit skill tools",
+  "back": "`allowed-tools` in SKILL.md frontmatter."
+ },
+ {
+  "id": "FC-096",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Command arguments",
+  "back": "`$ARGUMENTS` (or positional placeholders) in command/skill content."
+ },
+ {
+  "id": "FC-097",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Share skills across repos",
+  "back": "Package them in a plugin."
+ },
+ {
+  "id": "FC-098",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Project subagents",
+  "back": "`.claude/agents/<name>.md` with frontmatter `name`, `description`, `tools`, `model`."
+ },
+ {
+  "id": "FC-099",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Read-only reviewer subagent",
+  "back": "Set `tools: Read, Grep, Glob` — enforcement, not wording."
+ },
+ {
+  "id": "FC-100",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Hook exit code 2",
+  "back": "Command hook blocks the tool call; stderr is fed back to Claude."
+ },
+ {
+  "id": "FC-101",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Plan mode",
+  "back": "Read-only investigation and a proposed plan before edits; Shift+Tab or `--permission-mode plan`."
+ },
+ {
+  "id": "FC-102",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "When to plan",
+  "back": "Multi-file, architectural, ambiguous changes. Direct execution for small clear fixes."
+ },
+ {
+  "id": "FC-103",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "`/compact` vs `/clear`",
+  "back": "Compact summarises to continue the same task (use focus instructions); clear starts fresh for unrelated work."
+ },
+ {
+  "id": "FC-104",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Continue vs resume",
+  "back": "`claude -c` continues the latest conversation; `claude -r` picks a session."
+ },
+ {
+  "id": "FC-105",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Headless mode",
+  "back": "`claude -p \"…\"` for scripts/CI."
+ },
+ {
+  "id": "FC-106",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Machine-readable CI output",
+  "back": "`--output-format json` (+ JSON schema); parse the envelope, prefer the structured field."
+ },
+ {
+  "id": "FC-107",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "CI least privilege",
+  "back": "`--allowedTools` limited to the job; deny rules like `Bash(git push:*)`; API key in CI secrets."
+ },
+ {
+  "id": "FC-108",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Duplicate PR comments",
+  "back": "Pass existing comments as context and dedupe in code before posting."
+ },
+ {
+  "id": "FC-109",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Independent review",
+  "back": "Review in a separate session/instance without the generator's reasoning."
+ },
+ {
+  "id": "FC-110",
+  "deck": "Claude Code",
+  "domain": 3,
+  "front": "Iterative refinement",
+  "back": "Concrete examples, test-driven targets, specific feedback (expected vs actual), interview pattern for unclear requirements."
+ },
+ {
+  "id": "FC-111",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Run an agent",
+  "back": "`async for msg in query(prompt=..., options=ClaudeAgentOptions(...))`."
+ },
+ {
+  "id": "FC-112",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Define a subagent",
+  "back": "`agents={\"name\": AgentDefinition(description=..., prompt=..., tools=[...], model=...)}`."
+ },
+ {
+  "id": "FC-113",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Delegation tool",
+  "back": "`Agent` (formerly `Task`) must be allowed for the parent to spawn subagents."
+ },
+ {
+  "id": "FC-114",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Do subagents inherit history?",
+  "back": "No — pass needed context explicitly in the delegation prompt."
+ },
+ {
+  "id": "FC-115",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Parallel subagents",
+  "back": "Emit several Agent tool calls in one turn."
+ },
+ {
+  "id": "FC-116",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "PreToolUse deny shape",
+  "back": "`{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"…\"}}`."
+ },
+ {
+  "id": "FC-117",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Modify tool input in a hook",
+  "back": "Return `updatedInput` (with an allow decision) from PreToolUse."
+ },
+ {
+  "id": "FC-118",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Add context after a tool",
+  "back": "PostToolUse `additionalContext`; `updatedMCPToolOutput` can replace MCP output."
+ },
+ {
+  "id": "FC-119",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "HookMatcher",
+  "back": "`HookMatcher(matcher=\"Bash|Write\", hooks=[callback], timeout=…)`."
+ },
+ {
+  "id": "FC-120",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Resume a session",
+  "back": "Store the session ID from the init/result message; pass `resume=<id>`."
+ },
+ {
+  "id": "FC-121",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Fork a session",
+  "back": "`resume=<id>, fork_session=True` — new branch; original untouched; files are NOT isolated."
+ },
+ {
+  "id": "FC-122",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Loop guards",
+  "back": "`max_turns`, `max_budget_usd`."
+ },
+ {
+  "id": "FC-123",
+  "deck": "Agent SDK",
+  "domain": 1,
+  "front": "Restrict tools",
+  "back": "`allowed_tools`, `disallowed_tools`, `permission_mode`."
+ },
+ {
+  "id": "FC-124",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Escalation triggers",
+  "back": "Explicit request for a human, policy gap/exception, authority limit exceeded, no progress after attempts."
+ },
+ {
+  "id": "FC-125",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Bad escalation proxies",
+  "back": "Sentiment alone, uncalibrated self-confidence, message count."
+ },
+ {
+  "id": "FC-126",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Ambiguous customer match",
+  "back": "Ask for an additional identifier; never pick heuristically."
+ },
+ {
+  "id": "FC-127",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Subagent failure",
+  "back": "Retry locally if transient; otherwise return a structured error with partial results to the coordinator."
+ },
+ {
+  "id": "FC-128",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Anti-patterns in error propagation",
+  "back": "Silently returning empty results; failing the whole workflow on any single error."
+ },
+ {
+  "id": "FC-129",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Report with failed sources",
+  "back": "Deliver with a coverage/limitations section listing gaps."
+ },
+ {
+  "id": "FC-130",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Before cutting human review",
+  "back": "Measure accuracy by document type and field on a stratified labelled sample; calibrate confidence."
+ },
+ {
+  "id": "FC-131",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Routing to humans",
+  "back": "Low-confidence critical fields, failed validation, conflicts, new segments; keep random audits."
+ },
+ {
+  "id": "FC-132",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Conflicting sources",
+  "back": "Show both with source and date; annotate; never average or silently pick."
+ },
+ {
+  "id": "FC-133",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Temporal differences",
+  "back": "Keep dates so differing figures can be explained as time-based."
+ },
+ {
+  "id": "FC-134",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Render by content type",
+  "back": "Tables for figures, timelines for events, prose with citations for explanations."
+ },
+ {
+  "id": "FC-135",
+  "deck": "Reliability",
+  "domain": 5,
+  "front": "Large codebase exploration",
+  "back": "Scratchpad notes, Explore subagents, phase summaries, `/compact` with focus, state manifests."
+ },
+ {
+  "id": "FC-136",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Must always\" requirement",
+  "back": "Programmatic enforcement (hook/gate), not stronger prompt wording."
+ },
+ {
+  "id": "FC-137",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Use a bigger model\"",
+  "back": "Rarely fixes a design flaw such as poor tool descriptions or missing context."
+ },
+ {
+  "id": "FC-138",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Give every agent every tool\"",
+  "back": "Hurts selection and safety — scope tools per role."
+ },
+ {
+  "id": "FC-139",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Subagent sees parent history\"",
+  "back": "False — pass context explicitly."
+ },
+ {
+  "id": "FC-140",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Parse model text with regex\"",
+  "back": "Use structured outputs / schemas."
+ },
+ {
+  "id": "FC-141",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Return empty when the tool fails\"",
+  "back": "Hides failures — return structured errors."
+ },
+ {
+  "id": "FC-142",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Retry the same request\"",
+  "back": "Only for transient errors; otherwise retry with feedback, bounded, then escalate."
+ },
+ {
+  "id": "FC-143",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Raise the iteration cap\"",
+  "back": "Caps are guardrails; fix completion criteria."
+ },
+ {
+  "id": "FC-144",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Self-review in same session\"",
+  "back": "Biased — use an independent instance."
+ },
+ {
+  "id": "FC-145",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Aggregate accuracy is high\"",
+  "back": "Check per segment and per field."
+ },
+ {
+  "id": "FC-146",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Trust model confidence\"",
+  "back": "Calibrate on labelled data first."
+ },
+ {
+  "id": "FC-147",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Escalate angry customers\"",
+  "back": "Sentiment ≠ complexity; use explicit criteria."
+ },
+ {
+  "id": "FC-148",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Put team rules in ~/.claude\"",
+  "back": "User scope isn't shared — use project CLAUDE.md."
+ },
+ {
+  "id": "FC-149",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Rules enforce behaviour\"",
+  "back": "Rules/CLAUDE.md guide; hooks, permissions and CI enforce."
+ },
+ {
+  "id": "FC-150",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Batch the PR check\"",
+  "back": "Batches can take up to 24h — not for blocking workflows."
+ },
+ {
+  "id": "FC-151",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Forced tool choice for JSON\"",
+  "back": "Rejected on some current models — use structured outputs."
+ },
+ {
+  "id": "FC-152",
+  "deck": "Exam traps",
+  "domain": 1,
+  "front": "\"Mock % = scaled score\"",
+  "back": "No: practice percentages don't convert to the official 720/1000 scale."
+ }
+]

@@ -1,0 +1,10 @@
+BRIGHTSPARK ELECTRICAL
+Invoice INV-2044 — issued 2026-11-10
+Customer: Northwind Traders
+
+Item                       Qty    Price     Amount
+LED panel 60x60              6    42.00     252.00
+Installation (hours)         4    65.00     260.00
+
+Total due (EUR): 512.00
+Payment within 30 days.

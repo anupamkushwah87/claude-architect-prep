@@ -1,0 +1,242 @@
+=== D2-001
+objective: 2.1
+difficulty: easy
+type: single
+Q:
+What most influences whether Claude selects the right tool?
+A) The programming language of the tool || Invisible to the model.
+B) The order of tools in the list || Minor at best.
+C*) A clear description of what the tool does, when to use it, its inputs and what it returns || Descriptions drive selection.
+D) The tool's name length || Minor.
+EXPLAIN: Write tool descriptions like docs for a new teammate: purpose, when (and when not) to use, parameters, outputs, limits.
+TRAP: One-line descriptions.
+
+=== D2-002
+objective: 2.1
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+An agent confuses `get_customer` and `lookup_order` because both are described as "retrieves information". What's the best fix?
+A*) Rewrite descriptions to state each tool's distinct purpose, inputs (customer ID vs order ID), outputs, and when to use which || Clear boundaries.
+B) Merge them and always return everything || Bloated output.
+C) Rename them `tool_a` and `tool_b` || Less informative.
+D) Force tool choice per message || Blunt, and rejected on some models.
+EXPLAIN: Overlapping descriptions cause misrouting; differentiate them.
+TRAP: Vague, similar descriptions.
+
+=== D2-003
+objective: 2.1
+difficulty: medium
+type: multi
+Q:
+Which THREE belong in a high-quality tool description? (Choose 3.)
+A) Marketing copy about the product || Noise.
+B*) What each parameter means, with formats and examples || Correct inputs.
+C*) When to use the tool and when not to || Boundaries.
+D*) What the tool returns and important limitations || Sets expectations.
+E) The internal database password || Never.
+EXPLAIN: Purpose, boundaries, parameters and outputs.
+TRAP: Leaking secrets or noise into descriptions.
+
+=== D2-004
+objective: 2.1
+difficulty: medium
+type: single
+Q:
+A tool `search(query, type)` handles customers, orders and invoices depending on `type`. The model often passes the wrong type. What design change helps most?
+A) Add more types || Worse.
+B*) Split into focused tools (`search_customers`, `search_orders`, `search_invoices`) or use a clear enum with descriptions for each value || Clear choices.
+C) Remove the type parameter and guess || Unreliable.
+D) Increase max tokens || Irrelevant.
+EXPLAIN: Focused tools or well-described enums reduce ambiguity.
+TRAP: Overloaded generic tools.
+
+=== D2-005
+objective: 2.1
+difficulty: hard
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A team gives the agent a `run_sql(query)` tool on production. The agent occasionally writes UPDATE statements during analysis. Which interface change best addresses this?
+A) Add "only use SELECT" to the description || Advisory.
+B*) Replace it with a read-only tool that enforces SELECT-only (and/or a read-only DB role), plus narrower purpose-built tools for common queries || Enforced boundaries.
+C) Remove the tool entirely || Loses capability.
+D) Log the UPDATEs || After the fact.
+EXPLAIN: Design tools so unsafe actions are impossible, not just discouraged.
+TRAP: Powerful generic tools with soft limits.
+
+=== D2-006
+objective: 2.1
+difficulty: easy
+type: single
+Q:
+What does setting `strict: true` on a tool definition do?
+A) Forces Claude to call the tool || That's tool_choice.
+B) Prevents errors from the tool || Doesn't affect execution.
+C) Makes the tool run faster || No.
+D*) Guarantees Claude's tool inputs conform to the tool's JSON schema || Schema-valid inputs.
+EXPLAIN: Strict tool use constrains inputs to the schema (requires e.g. `additionalProperties: false`).
+TRAP: Confusing strict schemas with forced tool calls.
+
+=== D2-007
+objective: 2.1
+difficulty: medium
+type: single
+Q:
+Why should tool outputs be concise and relevant?
+A) Tools are limited to 100 tokens || No.
+B) Long outputs cause API errors always || Not always.
+C) Claude cannot read long outputs || It can, at a cost.
+D*) Verbose outputs consume context and can bury important information || Context efficiency and focus.
+EXPLAIN: Return the fields the agent needs; offer pagination or detail parameters for more.
+TRAP: Returning full raw payloads.
+
+=== D2-008
+objective: 2.1
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+`lookup_customer(name)` returns the first match when several customers share a name. Refunds were sometimes issued to the wrong account. What's the best interface fix?
+A*) Return all matches with distinguishing fields (and a flag for ambiguity) so the agent asks the customer to disambiguate || Exposes ambiguity.
+B) Require exact email always without explanation || Might help, but ambiguity should be surfaced explicitly.
+C) Return a random match || Worse.
+D) Tell the model to double-check names || Doesn't fix ambiguity.
+EXPLAIN: Tools should surface ambiguity rather than silently pick.
+TRAP: Silent first-match behaviour.
+
+=== D2-009
+objective: 2.1
+difficulty: hard
+type: multi
+Q:
+Which TWO design choices reduce input errors for a `create_ticket` tool? (Choose 2.)
+A*) Specify formats and give examples in parameter descriptions (e.g. ISO dates) || Clear expectations.
+B*) Use enums for constrained fields (priority, category) with descriptions || Prevents invalid values.
+C) Hide parameter meanings to keep descriptions short || Causes errors.
+D) Make all fields optional with no defaults documented || Ambiguous.
+E) Accept any free-text string for every field || Error-prone.
+EXPLAIN: Constrain and document parameters.
+TRAP: Loose schemas.
+
+=== D2-010
+objective: 2.1
+difficulty: easy
+type: single
+Q:
+What's a good name for a tool that returns a customer's open orders?
+A*) `list_open_orders` || Clear verb + object.
+B) `orders_v2_final` || Unclear.
+C) `tool1` || Meaningless.
+D) `do_stuff` || Meaningless.
+EXPLAIN: Descriptive names help, though descriptions matter most.
+TRAP: Cryptic names.
+
+=== D2-011
+objective: 2.1
+difficulty: medium
+type: single
+Q:
+A tool returns internal IDs like `cst_8f3a…` and technical codes. The model struggles to relate them to the conversation. What helps?
+A) Return only IDs || Harder for the model.
+B) Base64-encode the output || Worse.
+C) Remove IDs entirely || Breaks follow-up calls.
+D*) Return meaningful fields (names, statuses in plain words) alongside IDs needed for follow-up calls || Semantically meaningful outputs.
+EXPLAIN: Outputs should be understandable and still actionable.
+TRAP: Machine-only outputs.
+
+=== D2-012
+objective: 2.1
+difficulty: hard
+type: single
+scenario: Multi-Agent Research System
+Q:
+A `web_search` tool returns 50 results with full page text. The agent's context fills after a few searches. What's the best change?
+A) Remove the search tool || Loses capability.
+B) Reduce to 5 results with no other changes || May lose relevant results.
+C) Increase context window || Symptom.
+D*) Return concise results (title, URL, snippet, date), and provide a separate fetch tool for full content of selected results || Progressive disclosure.
+EXPLAIN: Two-stage search/fetch keeps context focused.
+TRAP: One tool returning everything.
+
+=== D2-013
+objective: 2.1
+difficulty: medium
+type: single
+Q:
+When should you consolidate several low-level tools into one higher-level tool?
+A) Whenever there are more than two tools || Arbitrary.
+B) Only when using MCP || Applies broadly.
+C) Never || Sometimes it's helpful.
+D*) When the agent always calls them together in the same sequence for a common task (e.g. `schedule_event` instead of list_users + list_events + create_event) || Fewer calls, fewer errors.
+EXPLAIN: Task-level tools reduce steps and mistakes.
+TRAP: Exposing every raw API endpoint.
+
+=== D2-014
+objective: 2.1
+difficulty: medium
+type: multi
+Q:
+Which TWO statements about tool descriptions and system prompts are correct? (Choose 2.)
+A) Descriptions are ignored if a system prompt exists || They're both used.
+B) Tool descriptions should be kept under 10 words || Too short.
+C*) Cross-tool policy (e.g. verify before refunds) can be stated in the system prompt and enforced in code || Policy + enforcement.
+D) All tool guidance must be in the user message || Wrong place.
+E*) Tool-specific usage guidance belongs in the tool description || Keeps guidance with the tool.
+EXPLAIN: Each layer has a role.
+TRAP: Over-short descriptions.
+
+=== D2-015
+objective: 2.1
+difficulty: easy
+type: single
+Q:
+What is `input_schema` in a tool definition?
+A*) A JSON Schema describing the tool's input parameters || Defines arguments.
+B) A description of the tool's output || No.
+C) The tool's source code || No.
+D) The authentication method || No.
+EXPLAIN: The schema tells Claude what arguments to supply.
+TRAP: Confusing input schema with output format.
+
+=== D2-016
+objective: 2.1
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+Two tools: `cancel_order` (irreversible) and `pause_order` (reversible). The agent sometimes cancels when customers ask to "stop" an order. What is the most effective combination?
+A) Rename `cancel_order` to `stop_order` || Increases confusion.
+B*) Clarify in descriptions when each applies, tell the agent to confirm intent when ambiguous, and require explicit confirmation in code before cancellation || Clear boundaries plus enforced confirmation for irreversible action.
+C) Remove `cancel_order` || Needed sometimes.
+D) Ask the model to prefer shorter tool names || Irrelevant.
+EXPLAIN: Ambiguous intents + irreversible tools need both better descriptions and enforced confirmation.
+TRAP: Only tweaking names.
+
+=== D2-017
+objective: 2.1
+difficulty: medium
+type: single
+Q:
+A tool returns `{"status": 3}`. What's the problem?
+A) It should be XML || Format isn't the issue.
+B*) The model can't know what 3 means; return a meaningful value (e.g. "shipped") or document codes in the description || Self-explanatory outputs.
+C) Numbers aren't allowed in JSON || They are.
+D) None || Ambiguous.
+EXPLAIN: Make outputs self-describing.
+TRAP: Opaque codes.
+
+=== D2-018
+objective: 2.1
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+You expose 60 tools to an internal assistant and see more selection errors than with 15. Which is the most sensible response?
+A) Shorten all descriptions || Reduces clarity.
+B) Sort tools alphabetically || Cosmetic.
+C) Accept it as unavoidable || Can be improved.
+D*) Reduce per-agent tool sets (scoped agents or tool search/deferred loading) and sharpen descriptions || Fewer, clearer choices.
+EXPLAIN: Large tool sets degrade selection; scope them.
+TRAP: Exposing everything everywhere.

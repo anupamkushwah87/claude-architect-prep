@@ -1,0 +1,230 @@
+=== D4-001
+objective: 4.1
+difficulty: easy
+type: single
+Q:
+A code-review prompt says "flag anything that looks problematic". The output has many false positives. What's the most effective fix?
+A) Add "be accurate" || Vague.
+B*) Define explicit criteria: which issue categories to flag, what to ignore, and what evidence is required || Precision through criteria.
+C) Ask for fewer comments with no criteria || Arbitrary cuts.
+D) Use a bigger model only || Doesn't define what matters.
+EXPLAIN: Explicit inclusion/exclusion criteria reduce false positives.
+TRAP: Vague quality instructions.
+
+=== D4-002
+objective: 4.1
+difficulty: medium
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+Reviewers ignore an AI reviewer because 60% of its findings are style nits. Which prompt change best restores trust?
+A) "Only report important issues" || Undefined "important".
+B*) List the categories that count (bugs, security, data loss) with examples, explicitly exclude style handled by linters, and require a severity with justification || Explicit criteria and exclusions.
+C) Report findings in bold || Cosmetic.
+D) Increase temperature || Wrong lever, may be unavailable.
+EXPLAIN: Precision comes from specific criteria and exclusions.
+TRAP: Relative terms without definitions.
+
+=== D4-003
+objective: 4.1
+difficulty: medium
+type: multi
+Q:
+Which TWO prompt elements most improve precision for a classification task? (Choose 2.)
+A) Asking for maximum creativity || Wrong goal.
+B) Adding unrelated background || Noise.
+C*) Explicit guidance for uncertain cases (e.g. "if unsure, choose `needs_review`") || Safe default.
+D*) Clear definitions of each category with boundary cases || Reduces ambiguity.
+E) Telling the model it's an expert only || Little effect alone.
+EXPLAIN: Definitions and uncertainty handling.
+TRAP: Role prompts instead of criteria.
+
+=== D4-004
+objective: 4.1
+difficulty: hard
+type: single
+scenario: Structured Data Extraction
+Q:
+An extraction prompt asks for "the date". Documents contain invoice, due and delivery dates; outputs vary. What's the best fix?
+A*) Specify exactly which date (e.g. invoice issue date), how to identify it, format, and what to return if absent || Precise specification.
+B) Use few-shot only without definitions || Helps but definitions matter.
+C) Return all dates as a string || Loses structure.
+D) Ask for "the correct date" || Still ambiguous.
+EXPLAIN: Ambiguous field definitions cause inconsistent extraction.
+TRAP: Underspecified fields.
+
+=== D4-005
+objective: 4.1
+difficulty: easy
+type: single
+Q:
+Why does explaining the reason behind an instruction help?
+A) It disables tools || No.
+B) It doesn't || It does.
+C) It makes responses shorter always || Not necessarily.
+D*) Context about why lets the model generalise the intent to cases you didn't list || Better generalisation.
+EXPLAIN: "Never use ellipses because this is read by text-to-speech" generalises better than "never use ellipses".
+TRAP: Bare rules without rationale.
+
+=== D4-006
+objective: 4.1
+difficulty: medium
+type: single
+Q:
+How should data and instructions be separated in a prompt that includes a long document?
+A) Mix them freely || Confusing.
+B) Put instructions inside the document || Confusing and injection-prone.
+C) Use only one sentence of instructions || Arbitrary.
+D*) Put the document in clearly labelled tags (e.g. `<document>`) and give instructions separately || Clear structure.
+EXPLAIN: XML-style tags help the model distinguish content from directions.
+TRAP: Unstructured prompts.
+
+=== D4-007
+objective: 4.1
+difficulty: hard
+type: multi
+scenario: Customer Support Resolution Agent
+Q:
+A ticket classifier escalates 40% of tickets as "urgent", overwhelming staff. Which TWO changes best fix the false positives? (Choose 2.)
+A*) Define "urgent" with concrete criteria (outage, data loss, security, legal) and counter-examples || Explicit boundaries.
+B) Remove the urgent category || Loses function.
+C*) Measure against a labelled sample and iterate the criteria based on errors || Evidence-driven refinement.
+D) Tell the model to escalate less || Vague.
+E) Randomly downgrade half || Arbitrary.
+EXPLAIN: Criteria + measurement.
+TRAP: Vague directives.
+
+=== D4-008
+objective: 4.1
+difficulty: medium
+type: single
+Q:
+Which instruction is most precise?
+A*) "Answer in at most 3 sentences; include the order ID and the next step." || Measurable.
+B) "Write a good answer." || Vague.
+C) "Keep it short." || Vague.
+D) "Be concise but thorough." || Contradictory/vague.
+EXPLAIN: Measurable criteria produce consistent outputs.
+TRAP: Subjective adjectives.
+
+=== D4-009
+objective: 4.1
+difficulty: medium
+type: single
+Q:
+What is the main risk of telling a model "only report issues you are 100% certain about"?
+A) None || There is risk.
+B) It doubles cost || Not inherent.
+C) It breaks JSON output || Unrelated.
+D*) It may suppress real issues (false negatives) because certainty isn't well defined; better to define evidence requirements and severity || Define evidence, not certainty.
+EXPLAIN: Replace subjective thresholds with concrete evidence criteria.
+TRAP: Swapping false positives for false negatives.
+
+=== D4-010
+objective: 4.1
+difficulty: easy
+type: single
+Q:
+What's the effect of positive instructions ("Write in flowing paragraphs") vs negative ones ("Don't use markdown")?
+A) Positive instructions disable tools || No.
+B) Negative instructions are always ignored || Not always.
+C) No difference || Often there is.
+D*) Saying what to do is often clearer and more effective than only saying what not to do || Positive framing.
+EXPLAIN: Describe the desired output.
+TRAP: Prohibition-only prompts.
+
+=== D4-011
+objective: 4.1
+difficulty: hard
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+A security reviewer prompt flags every use of `eval` even in test fixtures. Which refinement is best?
+A) Remove `eval` from the criteria || Misses real issues.
+B) Run on fewer files || Misses issues.
+C*) Specify context: flag `eval` on untrusted input in production code; exclude tests/fixtures unless they process external data; require a data-flow explanation || Context-sensitive criteria.
+D) Ask for fewer findings || Arbitrary.
+EXPLAIN: Criteria should include context and evidence.
+TRAP: Pattern-only rules.
+
+=== D4-012
+objective: 4.1
+difficulty: medium
+type: multi
+Q:
+Which TWO help Claude produce precise output formats? (Choose 2.)
+A*) An explicit format description with an example || Clear target.
+B) Asking for creativity in structure || Inconsistent.
+C) "Use a nice format" || Vague.
+D) Omitting format instructions || Inconsistent.
+E*) Structured outputs with a schema when machine parsing is needed || Guaranteed shape.
+EXPLAIN: Describe + exemplify, or enforce via schema.
+TRAP: Implicit format expectations.
+
+=== D4-013
+objective: 4.1
+difficulty: medium
+type: single
+Q:
+A prompt mixes 15 instructions in one paragraph; some get ignored. What's the best restructuring?
+A) Remove half the instructions randomly || Loses requirements.
+B) Repeat each instruction twice || Longer, not clearer.
+C) Use all capitals || Doesn't add structure.
+D*) Organise into labelled sections (role, context, task, rules, output format), with prioritised, numbered rules || Structure aids compliance.
+EXPLAIN: Clear structure improves instruction following.
+TRAP: Wall-of-text prompts.
+
+=== D4-014
+objective: 4.1
+difficulty: easy
+type: single
+Q:
+Which addition most reduces hallucinated answers when Claude answers from provided documents?
+A*) "Answer only from the documents; if the answer isn't there, say you don't know" || Explicit permission to abstain.
+B) Ask for longer answers || May increase hallucination.
+C) Increase max_tokens || Unrelated.
+D) "Be smart" || Vague.
+EXPLAIN: Allowing "I don't know" reduces fabrication.
+TRAP: Forcing an answer.
+
+=== D4-015
+objective: 4.1
+difficulty: hard
+type: single
+Q:
+A prompt for summarising incident reports produces inconsistent severity ratings across similar incidents. Which fix is most effective?
+A) Ask for "consistent severity" || Vague.
+B) Use the average of three runs || Masks the lack of criteria.
+C*) Provide a severity rubric with criteria per level and examples of borderline cases || Shared rubric.
+D) Remove severity || Loses information.
+EXPLAIN: Rubrics anchor judgements.
+TRAP: Expecting consistency without a rubric.
+
+=== D4-016
+objective: 4.1
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A support agent apologises excessively, annoying customers. Which instruction fixes it best?
+A*) "Apologise once when the company caused the problem; otherwise focus on the resolution steps." || Clear criteria for when.
+B) "Be less sorry." || Vague.
+C) "Don't apologise." || Too absolute; sometimes appropriate.
+D) Lower effort || Unrelated.
+EXPLAIN: Criteria specify when a behaviour applies.
+TRAP: Absolute bans that misfire.
+
+=== D4-017
+objective: 4.1
+difficulty: medium
+type: multi
+scenario: Structured Data Extraction
+Q:
+Which TWO prompt changes reduce false-positive "fraud" flags on expense reports? (Choose 2.)
+A*) Define concrete fraud indicators (duplicate receipts, altered amounts, policy violations) || Specific signals.
+B) "Only flag obvious fraud" || Vague.
+C*) Require the model to cite the specific evidence for each flag || Evidence requirement.
+D) Remove the reasoning step || Less justification.
+E) Flag everything above $100 || Crude rule.
+EXPLAIN: Indicators + evidence.
+TRAP: Vague thresholds.

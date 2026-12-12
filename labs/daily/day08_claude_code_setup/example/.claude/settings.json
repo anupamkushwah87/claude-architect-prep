@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(pytest:*)", "Bash(ruff check:*)"],
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Edit(./.env)", "Bash(git push:*)"]
+  }
+}

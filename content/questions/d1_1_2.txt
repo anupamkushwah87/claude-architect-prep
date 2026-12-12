@@ -1,0 +1,260 @@
+=== D1-021
+objective: 1.2
+difficulty: easy
+type: single
+scenario: Multi-Agent Research System
+Q:
+In a hub-and-spoke (coordinator–subagent) architecture, what is the coordinator's primary responsibility?
+A*) Decomposing the task, delegating to subagents, and integrating their results || Coordination, routing and synthesis are its job.
+B) Executing every tool call itself || Then subagents add nothing.
+C) Communicating peer-to-peer with other coordinators || Hub-and-spoke routes through a single hub.
+D) Storing the subagents' full conversation histories || It should receive concise results, not full histories.
+EXPLAIN: The coordinator plans, delegates, collects and synthesises; subagents perform focused work in isolated contexts.
+TRAP: Making the coordinator do the detailed work itself.
+
+=== D1-022
+objective: 1.2
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+A research system's final reports cover only a narrow slice of a broad topic. Logs show the coordinator split "impact of AI on healthcare" into three subtopics, all about radiology. Each subagent did its job well. Where is the root cause?
+A) The search subagent's tool descriptions || Subagents executed their assigned topics correctly.
+B*) The coordinator's task decomposition, which was too narrow || Coverage gaps originate where the work is divided.
+C) The model's context window || Nothing indicates context limits.
+D) The synthesis subagent || It can only synthesise what it received.
+EXPLAIN: When every worker performs well but coverage is incomplete, look at how the coordinator decomposed the task.
+TRAP: Blaming downstream agents for an upstream planning failure.
+
+=== D1-023
+objective: 1.2
+difficulty: medium
+type: single
+Q:
+Why should communication in a hub-and-spoke system flow through the coordinator rather than directly between subagents?
+A*) Central routing gives one place for observability, consistent error handling and control of what information each agent sees || The hub is the control point.
+B) Subagents are technically unable to call tools || They can call their own tools.
+C) It allows subagents to share a single context window || They have isolated contexts by design.
+D) It halves token usage in all cases || Not a guaranteed effect.
+EXPLAIN: Routing through the coordinator keeps the system observable and controllable.
+TRAP: Assuming direct agent-to-agent chatter is "more efficient" without considering control.
+
+=== D1-024
+objective: 1.2
+difficulty: medium
+type: multi
+scenario: Multi-Agent Research System
+Q:
+Which TWO are genuine benefits of using subagents for independent research subtopics? (Choose 2.)
+A) Using subagents always lowers total token cost || Multi-agent systems usually use more tokens overall.
+B) Subagents automatically share discoveries with each other in real time || They don't; results come back to the coordinator.
+C) Subagents inherit the coordinator's conversation so no context passing is needed || They do not inherit it.
+D*) Each subagent explores in a clean context, so verbose search results don't pollute the coordinator || Context isolation is a key benefit.
+E*) Independent subtopics can be researched in parallel, reducing wall-clock time || Parallelism for independent work.
+EXPLAIN: Isolation and parallelism are the reasons; multi-agent designs often cost more tokens.
+TRAP: Believing subagents are cheaper or share memory automatically.
+
+=== D1-025
+objective: 1.2
+difficulty: hard
+type: single
+scenario: Multi-Agent Research System
+Q:
+The coordinator sends each subagent the entire 60-page brief, and each returns a 5,000-word narrative. Synthesis quality is poor and costs are high. What is the best redesign?
+A) Ask subagents to "be brief" in the final line of the prompt only || Weak; specify an output structure.
+B*) Send each subagent only the context relevant to its subtopic and require a structured, concise result (key findings with sources) || Targeted inputs and compact structured outputs.
+C) Give the coordinator a larger context window || Treats the symptom.
+D) Merge all subagents into one agent || Loses isolation and parallelism.
+EXPLAIN: Pass what each subagent needs, and define a compact, structured return format the coordinator can integrate.
+TRAP: Over-sharing inputs and accepting verbose outputs.
+
+=== D1-026
+objective: 1.2
+difficulty: easy
+type: single
+Q:
+Which task is the best fit for a multi-agent coordinator–subagent design?
+A) Classifying a single support ticket into one of five categories || A single call suffices.
+B) Extracting fields from one invoice || A single structured-output call suffices.
+C*) Researching a broad question that splits into several independent sub-investigations || Parallel, separable work benefits from subagents.
+D) Translating a sentence || Trivial single call.
+EXPLAIN: Multi-agent systems pay off for broad, separable work. Simple tasks should stay simple.
+TRAP: Using multi-agent architecture for tasks a single call handles.
+
+=== D1-027
+objective: 1.2
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+A coordinator always invokes all five subagents (web, papers, patents, news, financials) for every query, including simple factual questions. What is the best improvement?
+A) Remove the coordinator and let the user pick subagents || Pushes architecture work to users.
+B*) Have the coordinator decide which subagents a query needs, based on the query's nature || Dynamic routing saves cost and latency.
+C) Run all five sequentially rather than in parallel || Slower, same waste.
+D) Add more subagents for completeness || Worsens the waste.
+EXPLAIN: Coordinators should select subagents dynamically instead of always running a fixed full pipeline.
+TRAP: Treating "invoke everything" as thoroughness.
+
+=== D1-028
+objective: 1.2
+difficulty: hard
+type: single
+scenario: Multi-Agent Research System
+Q:
+Your synthesis subagent reports that two findings conflict, but the coordinator's final answer silently drops one. Which coordinator behaviour would best fix this?
+A*) Have the coordinator evaluate the synthesis for gaps and conflicts, and re-delegate targeted research or present both findings with attribution || Iterative refinement and transparency.
+B) Remove conflicting findings from the report to avoid confusion || Hides material uncertainty.
+C) Ask the synthesis agent to pick the more recent finding always || Recency is not always correctness.
+D) Average the two values || Fabricates a number no source supports.
+EXPLAIN: The coordinator should check output quality, re-delegate to resolve gaps, and surface unresolved conflicts with sources.
+TRAP: Resolving conflicts silently.
+
+=== D1-029
+objective: 1.2
+difficulty: medium
+type: single
+Q:
+In a coordinator–subagent system, where should cross-cutting concerns such as logging and error handling live?
+A) In the end user's client || Too late and outside the system.
+B*) In the coordinator (and the harness), which sees every delegation and result || Central place for consistency.
+C) Nowhere; agents self-correct || Unobservable failures.
+D) Separately inside each subagent prompt only || Inconsistent and hard to audit.
+EXPLAIN: The hub is the natural point for observability and consistent error policy.
+TRAP: Scattering policies across agents.
+
+=== D1-030
+objective: 1.2
+difficulty: medium
+type: multi
+Q:
+Which THREE are typical costs or risks of multi-agent architectures compared with a single agent? (Choose 3.)
+A) Subagents cannot use tools || They can.
+B*) Higher total token usage || Several contexts process overlapping material.
+C*) More complex debugging and tracing || More moving parts.
+D) Inability to run anything in parallel || Parallelism is a benefit.
+E*) Information loss at handoffs if results are summarised poorly || Compression drops details.
+EXPLAIN: Multi-agent designs trade cost and complexity for isolation and parallelism.
+TRAP: Assuming multi-agent is strictly better.
+
+=== D1-031
+objective: 1.2
+difficulty: hard
+type: single
+scenario: Multi-Agent Research System
+Q:
+A coordinator delegates "find market size" to a web subagent and "find competitors" to another. The competitor list includes companies outside the target region because the second subagent never knew the region. What is the root cause?
+A) Competitor research needs a bigger model || Not a capability issue.
+B) The subagent should have read the coordinator's history || Subagents don't inherit it.
+C*) The coordinator didn't pass the region constraint to that subagent explicitly || Subagents only know what's in their prompt.
+D) The web search tool returns global results || The tool works; the subagent lacked constraints.
+EXPLAIN: Constraints must be passed explicitly in each subagent's task description.
+TRAP: Assuming shared context between agents.
+
+=== D1-032
+objective: 1.2
+difficulty: easy
+type: single
+Q:
+What does "context isolation" mean for a subagent?
+A) It cannot use any tools || Unrelated.
+B*) It works in its own fresh context window and returns only its result to the parent || Its intermediate work doesn't fill the parent's context.
+C) It runs on a different model always || Model choice is configurable.
+D) It cannot return results || It returns a result.
+EXPLAIN: Isolation keeps exploratory detail out of the coordinator's context.
+TRAP: Confusing isolation with restricted capability.
+
+=== D1-033
+objective: 1.2
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A team wants Claude to answer engineering questions by consulting docs, tickets, and code. Each source needs different tools and produces large raw output. Which design best balances quality and context usage?
+A) One agent with all tools and all raw outputs in one context || Context fills with raw output.
+B) Pre-load all docs into the system prompt || Huge, stale, and unfocused.
+C*) A coordinator that delegates to source-specialist subagents, each returning concise findings with references || Specialisation plus isolation.
+D) Three independent chatbots, user picks one || No integration.
+EXPLAIN: Specialist subagents with compact returns keep the coordinator focused on integration.
+TRAP: Putting everything in one context.
+
+=== D1-034
+objective: 1.2
+difficulty: hard
+type: single
+Q:
+A coordinator receives subagent results as free text and has to guess which statement came from which source. What change improves both synthesis quality and traceability?
+A) Ask subagents for shorter prose || Still untraceable.
+B*) Define a structured result schema (claim, evidence, source, confidence) for subagents to return || Structure preserves provenance and eases integration.
+C) Use a higher temperature for variety || Irrelevant and may not be adjustable.
+D) Let the coordinator re-run all searches itself || Duplicates work.
+EXPLAIN: Structured handoffs carry metadata the coordinator needs.
+TRAP: Prose handoffs between agents.
+
+=== D1-035
+objective: 1.2
+difficulty: medium
+type: single
+Q:
+When should a coordinator run subagents sequentially instead of in parallel?
+A) Whenever subagents use the same model || Model choice doesn't create dependencies.
+B*) When a later subtask depends on the output of an earlier one || Dependencies force ordering.
+C) When the topic is technical || Irrelevant.
+D) Never; parallel is always better || Ignores dependencies.
+EXPLAIN: Parallelise independent work; sequence dependent work.
+TRAP: Parallelising dependent steps.
+
+=== D1-036
+objective: 1.2
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+A research coordinator gets a weak synthesis because one subagent found little. What should a well-designed coordinator do next?
+A) Publish the report anyway || Ignores a detectable gap.
+B) Fabricate a plausible paragraph || Hallucination.
+C*) Detect the gap and re-delegate a refined query (or a different source) to fill it, within a bounded number of iterations || Iterative refinement loop.
+D) Ask the user to research the gap || Offloads work unnecessarily.
+EXPLAIN: Coordinators evaluate and iterate on results before finalising.
+TRAP: One-shot orchestration without quality checks.
+
+=== D1-037
+objective: 1.2
+difficulty: hard
+type: multi
+scenario: Multi-Agent Research System
+Q:
+Which TWO design choices most reduce duplicated work between parallel subagents? (Choose 2.)
+A) Give all subagents the same broad prompt || Guarantees overlap.
+B*) Assign non-overlapping scopes explicitly (e.g. by time range, source type or sub-question) || Clear boundaries prevent overlap.
+C*) Include in each task what other subagents are covering so each stays in its lane || Awareness of boundaries avoids duplication.
+D) Use a bigger model for each subagent || Doesn't define scope.
+E) Let subagents message each other directly while running || Adds complexity; hub-and-spoke routes via the coordinator.
+EXPLAIN: Scoping is the coordinator's job; explicit boundaries prevent duplicated effort.
+TRAP: Vague, identical delegations.
+
+=== D1-038
+objective: 1.2
+difficulty: easy
+type: single
+Q:
+Which statement about a subagent's final output is correct?
+A) The output is discarded unless saved to disk || It's returned to the parent.
+B) The parent sees every intermediate tool call the subagent made || Only the final result returns.
+C) The output must be under 100 tokens || No such rule.
+D*) Only the subagent's final message/result is returned to the parent || The rest stays in the subagent's context.
+EXPLAIN: That's why subagents should be instructed to return complete, well-structured results.
+TRAP: Assuming the parent can inspect the subagent's working.
+
+=== D1-039
+objective: 1.2
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A support platform uses one generalist agent with 40 tools covering billing, shipping, account security and returns. Tool selection errors are frequent. What architecture change is most appropriate?
+A) Rename tools alphabetically || Cosmetic.
+B) Add more detailed instructions to the single system prompt || Doesn't reduce the 40-tool choice set.
+C*) A routing coordinator that delegates to specialist subagents, each with a small, relevant tool set || Smaller tool sets improve selection.
+D) Force a specific tool per message || Blunt and not supported on some models.
+EXPLAIN: Too many tools in one agent degrades selection; specialists with scoped tools help.
+TRAP: Solving tool overload with more prompt text.

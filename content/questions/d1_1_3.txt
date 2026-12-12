@@ -1,0 +1,254 @@
+=== D1-040
+objective: 1.3
+difficulty: easy
+type: single
+Q:
+In the Claude Agent SDK, which tool must be available to the parent agent for it to invoke subagents?
+A) `Glob` || Finds files by pattern.
+B*) The `Agent` tool (historically named `Task`) || Subagents are launched through this tool.
+C) `Bash` || Runs shell commands, not subagents.
+D) `WebFetch` || Fetches URLs.
+EXPLAIN: The parent delegates via the Agent (formerly Task) tool; include it in `allowed_tools` when you restrict tools.
+TRAP: Restricting allowed tools and forgetting the delegation tool.
+
+=== D1-041
+objective: 1.3
+difficulty: medium
+type: single
+Q:
+A subagent produces answers that ignore facts the coordinator learned earlier in the conversation. Why?
+A) Subagents run on a smaller model by default || Not the reason.
+B) The facts were cached and expired || Caching doesn't change visibility.
+C*) Subagents don't inherit the parent's conversation; anything they need must be included in the delegation prompt || Context is passed explicitly.
+D) The subagent's context window is full || It starts fresh.
+EXPLAIN: Subagents start with their own prompt and system prompt; pass relevant findings explicitly.
+TRAP: Assuming subagents see parent history.
+
+=== D1-042
+objective: 1.3
+difficulty: medium
+type: single
+Q:
+How are programmatic subagents defined in the Python Agent SDK?
+A) By writing YAML into the system prompt || Not the SDK mechanism.
+B*) With `ClaudeAgentOptions(agents={"name": AgentDefinition(description=..., prompt=..., tools=[...])})` || Programmatic definitions with description, prompt and tool list.
+C) By calling `client.subagents.create()` || No such API.
+D) Only via files in `~/.config/claude/` || Filesystem agents exist (`.claude/agents/`), but programmatic definitions are also supported.
+EXPLAIN: `AgentDefinition` captures what the subagent is for (description), how it behaves (prompt) and what it can use (tools, optional model).
+TRAP: Inventing APIs that don't exist.
+
+=== D1-043
+objective: 1.3
+difficulty: medium
+type: single
+Q:
+What is the main role of a subagent's `description` field?
+A) It is shown to end users as help text || Not its purpose.
+B*) It tells the parent model when to delegate to this subagent || Delegation decisions are driven by descriptions.
+C) It's ignored at runtime || It's essential for routing.
+D) It sets the subagent's model || Model is a separate field.
+EXPLAIN: Write descriptions like tool descriptions: when to use it, what it returns.
+TRAP: Writing vague descriptions like "helper agent".
+
+=== D1-044
+objective: 1.3
+difficulty: hard
+type: single
+scenario: Multi-Agent Research System
+Q:
+A coordinator delegates "analyse these three papers" but only passes their titles. The subagent has web tools but returns shallow analysis, sometimes of the wrong papers. What is the best fix?
+A) Let the subagent read the coordinator's transcript file || Couples agents and floods context.
+B*) Pass the full relevant content (or exact identifiers/URLs and extracted findings) plus the analysis criteria in the delegation prompt || Complete, explicit context.
+C) Increase max_turns for the subagent || More turns of guessing.
+D) Give the subagent more web search tools || Still guessing which papers.
+EXPLAIN: Delegation prompts must contain the material or precise pointers and the goal/criteria.
+TRAP: Passing labels instead of content.
+
+=== D1-045
+objective: 1.3
+difficulty: medium
+type: multi
+Q:
+Which THREE should a well-written delegation prompt to a subagent contain? (Choose 3.)
+A*) The expected output format || Makes integration reliable.
+B*) The specific goal and what "done" looks like || Defines success.
+C*) Relevant context and constraints (scope, region, dates, prior findings) || Subagents only know what you give them.
+D) The parent's complete conversation transcript || Wasteful and noisy.
+E) A request to "do your best" with no specifics || Vague.
+EXPLAIN: Goal, context/constraints and output format are the core ingredients.
+TRAP: Dumping full history instead of curated context.
+
+=== D1-046
+objective: 1.3
+difficulty: medium
+type: single
+Q:
+How can a coordinator run several subagents in parallel in the Agent SDK / Claude Code?
+A) By starting separate operating system processes manually only || Not required.
+B*) By emitting multiple Agent tool calls in a single response || Multiple tool calls in one turn can run concurrently.
+C) By setting `parallel=True` on `query()` || No such option.
+D) It's impossible; subagents always run sequentially || Parallel delegation is supported.
+EXPLAIN: Several delegation tool calls in one assistant turn allow concurrent subagents.
+TRAP: Assuming sequential-only delegation.
+
+=== D1-047
+objective: 1.3
+difficulty: easy
+type: single
+Q:
+Why might you give a subagent a restricted `tools` list?
+A*) To apply least privilege and improve tool selection for its narrow role || Fewer, relevant tools.
+B) To make it run faster on the GPU || Not how tool lists work.
+C) To share tools with the parent || Unrelated.
+D) Because subagents cannot use more than three tools || No such limit.
+EXPLAIN: A read-only reviewer subagent, for example, shouldn't have Write or Bash.
+TRAP: Giving every agent every tool.
+
+=== D1-048
+objective: 1.3
+difficulty: hard
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A code-review subagent defined in `.claude/agents/reviewer.md` should never modify files, but it occasionally edits code. Which change enforces this?
+A*) Set the subagent's `tools` frontmatter to read-only tools (e.g. Read, Grep, Glob) || Without Edit/Write the subagent cannot modify files.
+B) Name the file `readonly-reviewer.md` || Names don't restrict tools.
+C) Add "do not edit files" to the subagent body || Still advisory.
+D) Set the model to a smaller one || Doesn't restrict actions.
+EXPLAIN: Tool restriction is enforcement; prompt text is guidance.
+TRAP: Using instructions where configuration is needed.
+
+=== D1-049
+objective: 1.3
+difficulty: medium
+type: single
+Q:
+A subagent returns "Done — see above" to the coordinator. What's the problem?
+A) The coordinator should re-run the subagent with higher effort || The issue is output instructions.
+B*) The coordinator only receives the final message, so the subagent must put its actual findings in that final response || "See above" refers to context the parent never sees.
+C) The subagent exceeded its token budget || Not implied.
+D) Nothing; the coordinator can read the subagent's tool outputs || It can't; only the final message returns.
+EXPLAIN: Instruct subagents to return complete, self-contained results.
+TRAP: Assuming the parent sees subagent working.
+
+=== D1-050
+objective: 1.3
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+Subagent results arrive as long narratives; the coordinator needs to merge 8 of them. What should the delegation specify?
+A*) A structured output (e.g. JSON list of findings with source, date and confidence, plus open questions) || Mergeable, traceable results.
+B) "Keep it short" || Too vague.
+C) A word limit of 50 || Loses necessary detail.
+D) Nothing; the coordinator can summarise || Summaries of narratives lose provenance.
+EXPLAIN: Structured returns make aggregation reliable and keep metadata.
+TRAP: Relying on narrative handoffs.
+
+=== D1-051
+objective: 1.3
+difficulty: hard
+type: single
+Q:
+You want to explore two alternative implementation approaches from the same starting point without them interfering. Which Agent SDK capability fits best?
+A) Start two sessions with no context || Loses the shared starting analysis.
+B) Use `max_turns=1` || Unrelated.
+C*) Fork the session (`fork_session=True` with `resume=<session_id>`) so each branch continues from the same history independently || Forking creates divergent branches.
+D) Run both in one session sequentially || The second inherits the first's changes and context.
+EXPLAIN: Forking preserves the shared baseline while isolating the alternatives.
+TRAP: Reusing one session for divergent explorations.
+
+=== D1-052
+objective: 1.3
+difficulty: easy
+type: single
+Q:
+Which statement about subagent spawning is correct?
+A*) Subagents are typically leaf workers; the coordinator owns delegation || Keeps the hierarchy controllable.
+B) Subagents can spawn unlimited nested subagents by default || Subagents generally don't receive the delegation tool unless configured.
+C) Only one subagent can exist per project || Many can be defined.
+D) A subagent must use the same model as the parent || Model is configurable.
+EXPLAIN: Keep the hierarchy shallow and controlled by the coordinator.
+TRAP: Assuming deep recursive spawning is normal.
+
+=== D1-053
+objective: 1.3
+difficulty: medium
+type: multi
+scenario: Multi-Agent Research System
+Q:
+A coordinator passes prior findings to a synthesis subagent. Which TWO practices preserve quality? (Choose 2.)
+A) Omit sources because the synthesis agent doesn't need them || It needs them for citations.
+B) Paraphrase all findings into one paragraph to save tokens || Loses attribution.
+C*) Pass findings in a structured form that keeps source and date with each claim || Preserves provenance.
+D*) Separate the data from instructions (e.g. wrap findings in clearly labelled tags) || Clear delimiters reduce confusion.
+E) Pass only the last subagent's findings || Drops others.
+EXPLAIN: Structured, delimited context keeps metadata intact.
+TRAP: Compressing away provenance.
+
+=== D1-054
+objective: 1.3
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A developer wants a cheap, fast subagent to scan logs for error patterns while the main agent uses a stronger model. How can this be configured?
+A) Change the global API key || Unrelated.
+B) It's not possible; subagents use the parent's model || Model can be set per subagent.
+C*) Set the `model` field in the subagent's definition || AgentDefinition (and agent files) support a model setting.
+D) Use a different system prompt only || Doesn't change the model.
+EXPLAIN: Per-subagent model selection allows cost/quality trade-offs.
+TRAP: Assuming all agents must share a model.
+
+=== D1-055
+objective: 1.3
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A support coordinator delegates "check refund eligibility" to a subagent. The subagent asks the customer for their order number again, though the coordinator already has it. What is the fix?
+A) Let the subagent access the customer chat directly || Couples the subagent to the UI; still lacks context.
+B*) Include the verified customer and order facts in the delegation prompt || Pass what's known explicitly.
+C) Give the subagent memory of all past conversations || Overly broad and unnecessary.
+D) Train the subagent with more examples of asking questions || Wrong direction.
+EXPLAIN: Explicit context passing prevents redundant questions.
+TRAP: Expecting implicit context sharing.
+
+=== D1-056
+objective: 1.3
+difficulty: medium
+type: single
+Q:
+In Claude Code, where are project-level subagents stored so they're shared via version control?
+A) `.mcp.json` || MCP server configuration.
+B) `CLAUDE.md` frontmatter || Not where agents are defined.
+C*) `.claude/agents/` in the project || Project agents live with the repository.
+D) `~/.claude/agents/` || That's user-level.
+EXPLAIN: Project scope (`.claude/agents/`) is shared with the team; user scope is personal.
+TRAP: Mixing up user and project locations.
+
+=== D1-057
+objective: 1.3
+difficulty: hard
+type: single
+Q:
+A coordinator delegates five similar subtasks with nearly identical long prompts. Most of the prompt (instructions + reference data) is identical. What is a sound optimisation?
+A) Send all five subtasks in one message to one subagent || Loses isolation and parallelism.
+B) Remove the reference data || Subagents need it.
+C*) Keep the shared instructions/reference content as a stable prefix and put the task-specific part last, so prompt caching can reuse the prefix || Stable-prefix ordering enables caching.
+D) Randomise the order of instructions || Breaks caching.
+EXPLAIN: Caching is prefix-based; stable content first, variable content last.
+TRAP: Putting per-task details at the top of the prompt.
+
+=== D1-058
+objective: 1.3
+difficulty: medium
+type: single
+Q:
+What does `fork_session` do when resuming in the Agent SDK?
+A*) Starts a new session ID that continues from the resumed history, leaving the original untouched || A branch.
+B) Merges two sessions || Not a merge.
+C) Deletes the original session || It preserves it.
+D) Clears the history || Opposite.
+EXPLAIN: Resume continues a session; resume + fork branches it.
+TRAP: Thinking fork destroys or merges sessions.

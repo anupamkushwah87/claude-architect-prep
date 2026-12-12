@@ -1,0 +1,228 @@
+=== D4-069
+objective: 4.5
+difficulty: easy
+type: single
+Q:
+What is the main benefit of the Message Batches API?
+A) Multi-turn tool use within a request || Not supported in batches.
+B*) About 50% lower cost for asynchronous processing of many requests || Cost savings for non-urgent work.
+C) Larger context windows || No.
+D) Lower latency || Batches are asynchronous.
+EXPLAIN: Batches trade latency (up to 24h) for cost.
+TRAP: Using batches for interactive workloads.
+
+=== D4-070
+objective: 4.5
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+A nightly job extracts data from 40,000 documents; results are needed by morning. Which approach is most cost-effective?
+A) Real-time streaming || Unnecessary.
+B*) Message Batches API with `custom_id` per document || 50% cost, fits the window.
+C) One giant prompt with all documents || Exceeds limits, poor quality.
+D) Synchronous calls in a tight loop || Full price.
+EXPLAIN: Non-urgent bulk work fits batches.
+TRAP: Paying synchronous prices for offline work.
+
+=== D4-071
+objective: 4.5
+difficulty: medium
+type: single
+Q:
+Batch results come back in an order different from submission. How do you match them?
+A) Resubmit sequentially || Wasteful.
+B*) Use each request's `custom_id` || Designed for matching.
+C) Assume submission order || Not guaranteed.
+D) Match by content length || Unreliable.
+EXPLAIN: Results may be in any order.
+TRAP: Relying on order.
+
+=== D4-072
+objective: 4.5
+difficulty: hard
+type: single
+Q:
+Which workload is a poor fit for the Batch API?
+A) Nightly classification of support tickets || Good fit.
+B) Back-filling summaries for an archive || Good fit.
+C) Weekly evaluation runs || Good fit.
+D*) A PR-blocking check that developers wait on || Needs fast results; batches can take up to 24 hours.
+EXPLAIN: Batches don't guarantee latency.
+TRAP: Batching blocking workflows.
+
+=== D4-073
+objective: 4.5
+difficulty: medium
+type: multi
+Q:
+Which TWO are true about Message Batches? (Choose 2.)
+A) Results are guaranteed in submission order || No.
+B) Batches always finish within 1 minute || Up to 24h.
+C*) A batch can contain a mix of different request types/parameters || Each request is a full Messages request.
+D) Batches support multi-turn agent loops inside one request || No interactive tool loop.
+E*) Each request in a batch is processed independently || No shared conversation.
+EXPLAIN: Independent requests; flexible params.
+TRAP: Expecting agentic loops in batches.
+
+=== D4-074
+objective: 4.5
+difficulty: medium
+type: single
+Q:
+Some requests in a batch errored. What's the right recovery?
+A) Ignore failures || Data gaps.
+B*) Identify failed `custom_id`s from results and resubmit only those (fixing invalid requests first) || Targeted retry.
+C) Switch to synchronous for everything || Higher cost.
+D) Resubmit the whole batch || Wasteful; duplicates.
+EXPLAIN: Per-request results enable partial retries.
+TRAP: All-or-nothing retries.
+
+=== D4-075
+objective: 4.5
+difficulty: hard
+type: single
+scenario: Structured Data Extraction
+Q:
+A team wants to batch 100,000 extraction requests but hasn't tested the prompt at scale. What's the best practice?
+A*) Run a small pilot batch (or synchronous sample), validate outputs, fix the prompt, then submit the full batch || Pilot first.
+B) Use the highest effort setting || Not a test.
+C) Skip validation || Risky.
+D) Submit all at once || Risky; errors multiply.
+EXPLAIN: Test on a sample before spending on the full run.
+TRAP: Untested large batches.
+
+=== D4-076
+objective: 4.5
+difficulty: easy
+type: single
+Q:
+How long can a Message Batch take to complete?
+A*) Up to 24 hours (many finish much sooner) || Documented window.
+B) Exactly 7 days || No.
+C) Always under 1 minute || No.
+D) Unlimited || No.
+EXPLAIN: Plan pipelines around the 24h window.
+TRAP: Assuming real-time.
+
+=== D4-077
+objective: 4.5
+difficulty: medium
+type: single
+Q:
+Can prompt caching be combined with batches?
+A) No, never || It can.
+B) Only in synchronous mode || No.
+C*) Yes; shared prefixes across batch requests can benefit from caching, on top of batch discounts || Compounding savings.
+D) Only for images || No.
+EXPLAIN: Put shared instructions in a stable cached prefix.
+TRAP: Ignoring caching in batches.
+
+=== D4-078
+objective: 4.5
+difficulty: hard
+type: multi
+scenario: Structured Data Extraction
+Q:
+A batch pipeline must be resilient. Which TWO practices fit? (Choose 2.)
+A*) Persist the batch ID and poll status, so a crash doesn't lose track of submitted work || Recoverable.
+B) Resubmit when unsure || Duplicates cost.
+C*) Make result processing idempotent by `custom_id` || Safe reprocessing.
+D) Process results by position || Order not guaranteed.
+E) Keep batch IDs only in memory || Lost on crash.
+EXPLAIN: Durable IDs and idempotent handling.
+TRAP: In-memory tracking.
+
+=== D4-079
+objective: 4.5
+difficulty: medium
+type: single
+Q:
+Which design best suits a workload where 5% of requests need follow-up tool calls?
+A) Batch everything including tool loops || Batches don't run loops.
+B*) Batch the first pass; send the requests needing tool follow-up through a synchronous agent loop (or a second batch round with appended results) || Hybrid.
+C) Synchronous for all || Misses savings.
+D) Drop the 5% || Data loss.
+EXPLAIN: Separate bulk single-shot work from interactive follow-ups.
+TRAP: Forcing everything into one mode.
+
+=== D4-080
+objective: 4.5
+difficulty: easy
+type: single
+Q:
+What identifies each request inside a batch?
+A) Timestamp || No.
+B*) A `custom_id` you assign || Unique per request in the batch.
+C) The API key || No.
+D) The model name || No.
+EXPLAIN: Choose IDs that map to your records.
+TRAP: Non-unique IDs.
+
+=== D4-081
+objective: 4.5
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A team runs a 2,000-case evaluation of a prompt change each week. Cost matters more than speed. Best approach?
+A) Skip evaluation || Risky.
+B) Manual testing || Not scalable.
+C) Synchronous runs at peak hours || Full price.
+D*) Batch API with stable cached instructions || Cheaper, async-friendly.
+EXPLAIN: Evaluations are a classic batch workload.
+TRAP: Paying for latency you don't need.
+
+=== D4-082
+objective: 4.5
+difficulty: hard
+type: single
+Q:
+A team splits 30,000 documents into batches of 30 requests each to "go faster". What's the issue?
+A) Smaller batches are cheaper per token || Same discount.
+B) No issue || Overhead.
+C*) Many tiny batches add management overhead without guaranteed speed benefits; use fewer, larger batches within limits || Batch sizing.
+D) Batches must contain exactly 1000 requests || No such rule.
+EXPLAIN: Size batches sensibly within documented limits.
+TRAP: Over-fragmenting batches.
+
+=== D4-083
+objective: 4.5
+difficulty: medium
+type: multi
+Q:
+Which TWO considerations decide between synchronous calls and batches? (Choose 2.)
+A*) Latency requirement (does someone wait for the result?) || Primary factor.
+B) Programming language || Irrelevant.
+C) Whether the prompt has XML tags || Irrelevant.
+D) The colour of the UI || Irrelevant.
+E*) Volume and cost sensitivity || Batches save cost at volume.
+EXPLAIN: Latency vs cost at scale.
+TRAP: Irrelevant factors.
+
+=== D4-084
+objective: 4.5
+difficulty: easy
+type: single
+Q:
+How long are batch results available for download?
+A) Forever || No.
+B) 24 hours || That's the processing window.
+C) 1 hour || No.
+D*) 29 days after batch creation || Documented retention.
+EXPLAIN: Download and store results promptly.
+TRAP: Confusing processing time and retention.
+
+=== D4-085
+objective: 4.5
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+Batch extraction outputs must be validated. Where should validation happen?
+A) Not needed for batches || Still needed.
+B) In the model's prompt only || Not deterministic.
+C*) In your result-processing step after retrieval, with failed items queued for a retry batch or human review || Post-processing pipeline.
+D) Inside the batch request || Batches don't run your code.
+EXPLAIN: Same validation discipline as synchronous calls.
+TRAP: Skipping validation for bulk jobs.

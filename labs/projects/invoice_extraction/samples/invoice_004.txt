@@ -1,0 +1,8 @@
+METRO CATERING CO
+Invoice INV-4402    Date 2026-11-20    PO PO-55120
+
+Description             Qty   Unit price   Line total
+Lunch buffet (pax)       40      25.00     1000.00
+Coffee service           1      205.00      205.00
+
+TOTAL USD 1,250.00

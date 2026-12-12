@@ -1,0 +1,77 @@
+# Claude Code PR review (Project 4).
+# Works when labs/projects/claude_code_workflow is the ROOT of its own repository
+# (copy this folder out, `git init`, push). Paths below are relative to that root.
+#
+# Secret:   ANTHROPIC_API_KEY  (Settings > Secrets and variables > Actions). Never commit keys.
+# Tools:    read-only (Read, Grep, Glob) — the reviewer cannot edit, push or run shell commands.
+# Schema:   ci/review_schema.json  (structured, machine-checkable output)
+# Prior:    findings from the previous sticky review comment -> prior_findings.json (dedupe across pushes)
+name: claude-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write          # to post/update the summary comment
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true      # a new push supersedes the running review
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: sample_app}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pytest && python -m pytest -q
+      - name: Claude Code config checks
+        working-directory: .
+        run: |
+          python tools/check_claude_md.py sample_app
+          python tools/check_skills.py sample_app
+
+  review:
+    runs-on: ubuntu-latest
+    needs: tests
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Collect prior findings from the last review comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr view ${{ github.event.pull_request.number }} --json comments \
+            --jq '[.comments[] | select(.body | contains("<!-- claude-review -->"))] | last | .body // ""' \
+            > last_comment.md
+          python - <<'PY'
+          import json, re
+          body = open("last_comment.md").read()
+          m = re.search(r"```json\n(.*?)\n```", body, re.S)
+          json.dump(json.loads(m.group(1)) if m else [], open("prior_findings.json", "w"))
+          PY
+      - name: Review
+        working-directory: sample_app
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python ../ci/review_pr.py --base origin/${{ github.base_ref }} \
+            --prior ../prior_findings.json --summary-out ../summary.md
+      - name: Post or update the summary comment
+        if: always() && hashFiles('summary.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} --body-file summary.md --edit-last \
+            || gh pr comment ${{ github.event.pull_request.number }} --body-file summary.md

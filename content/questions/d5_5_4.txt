@@ -1,0 +1,190 @@
+=== D5-043
+objective: 5.4
+difficulty: easy
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Late in a long exploration session, Claude starts describing "typical patterns" instead of the specific classes it read earlier. What's happening?
+A*) Context degradation: earlier specifics are diluted or lost in a long, noisy context || Long-session effect.
+B) The model got lazy || Not a useful diagnosis.
+C) The tools stopped working || Not implied.
+D) The files changed || Not implied.
+EXPLAIN: Mitigate with scratchpads, subagents, summaries and compaction.
+TRAP: Misdiagnosing degradation.
+
+=== D5-044
+objective: 5.4
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Which technique keeps exploration findings available after context is compacted?
+A) Repeating findings in every message || Wasteful.
+B*) Writing findings to a scratchpad/notes file in the repo and re-reading it when needed || Durable external memory.
+C) Disabling compaction || Context overflows.
+D) Increasing font size || No.
+EXPLAIN: Persist knowledge outside the context.
+TRAP: Relying on chat history.
+
+=== D5-045
+objective: 5.4
+difficulty: medium
+type: multi
+Q:
+Which TWO help explore a large codebase without filling the main context? (Choose 2.)
+A) Read entire directories file by file in the main session || Bloat.
+B) Avoid notes || Loses findings.
+C*) Delegate searches to an Explore/read-only subagent that returns concise findings || Isolation.
+D) Paste the whole repo into the prompt || Bloat.
+E*) Use Grep/Glob to target files before reading them || Targeted reads.
+EXPLAIN: Isolation and targeting.
+TRAP: Brute-force reading.
+
+=== D5-046
+objective: 5.4
+difficulty: hard
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A multi-hour codebase migration agent crashes; restarting loses which modules were done. What's the best design?
+A) Avoid long jobs || Not always possible.
+B) Re-run everything || Wasteful, risky.
+C*) Maintain a state manifest (modules done, outputs, next steps) updated after each unit of work, read on restart || Crash recovery.
+D) Ask the model what it did || Unreliable.
+EXPLAIN: Checkpoint progress in files you control.
+TRAP: Memory-only progress.
+
+=== D5-047
+objective: 5.4
+difficulty: easy
+type: single
+Q:
+What does `/compact` do in Claude Code?
+A) Compresses files on disk || No.
+B) Deletes the session || No.
+C*) Summarises the conversation to free context, optionally guided by focus instructions || Context reduction.
+D) Minifies code || No.
+EXPLAIN: Use focus instructions to keep what matters.
+TRAP: Confusing with file compression.
+
+=== D5-048
+objective: 5.4
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Before running `/compact` after an exploration phase, what instruction best preserves value?
+A*) Focus instructions such as "keep the component map, file paths and open questions" || Guides the summary.
+B) "Summarise in 5 words" || Too lossy.
+C) "Forget everything" || Use /clear for that.
+D) No instruction || May drop key details.
+EXPLAIN: Direct compaction toward essentials.
+TRAP: Unguided compaction.
+
+=== D5-049
+objective: 5.4
+difficulty: medium
+type: single
+Q:
+When should you use `/clear` instead of `/compact`?
+A*) When switching to an unrelated task where the previous context would only add noise || Fresh start.
+B) Never || It's useful.
+C) After every message || Too often.
+D) When you need the current context later || Use /compact.
+EXPLAIN: Clear between unrelated tasks; compact to continue the same task.
+TRAP: Carrying irrelevant context.
+
+=== D5-050
+objective: 5.4
+difficulty: hard
+type: multi
+scenario: Code Generation with Claude Code
+Q:
+A coordinator agent maps a 1M-line monorepo. Which TWO practices keep it effective? (Choose 2.)
+A*) Coordinator holds only the plan and summaries; subagents explore subtrees and return structured findings || High-level coordinator.
+B*) Phase summaries persisted to files between phases || Durable knowledge.
+C) Coordinator reads all files itself for accuracy || Context overflow.
+D) One subagent reads everything sequentially || Same overflow.
+E) Skip summaries to save time || Loses knowledge.
+EXPLAIN: Hierarchy + persistence.
+TRAP: Centralising detail.
+
+=== D5-051
+objective: 5.4
+difficulty: easy
+type: single
+Q:
+Which file type is a good "scratchpad" for an exploring agent?
+A*) A Markdown notes file in the working directory || Simple and readable.
+B) The terminal history || Not durable/structured.
+C) A binary image || No.
+D) The system prompt || Not writable mid-session.
+EXPLAIN: Simple notes files work well.
+TRAP: Overcomplicating.
+
+=== D5-052
+objective: 5.4
+difficulty: medium
+type: single
+Q:
+What does the API's memory tool enable for agents?
+A*) Reading and writing files in a memory directory that your application hosts, so agents can persist knowledge across contexts || Client-side persisted memory.
+B) Permanent model fine-tuning || No.
+C) Automatic summarisation || That's compaction.
+D) Unlimited context || No.
+EXPLAIN: The memory tool is the API counterpart of scratchpad files.
+TRAP: Thinking it changes model weights.
+
+=== D5-053
+objective: 5.4
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+Findings in a scratchpad should include what to be most useful later?
+A*) Specific evidence: file paths, line references, function names and conclusions || Verifiable notes.
+B) Vague impressions || Not reliable.
+C) Copies of entire files || Bloat.
+D) Nothing; titles only || Useless.
+EXPLAIN: Evidence-based notes prevent later guessing.
+TRAP: Vague notes.
+
+=== D5-054
+objective: 5.4
+difficulty: hard
+type: single
+Q:
+A team runs parallel subagents exploring different modules, but they duplicate work and the coordinator can't tell who did what. What's the best fix?
+A) Use one bigger agent || Context issues.
+B) Run them sequentially || Slower.
+C*) Assign explicit module scopes and have each write findings to a shared, structured manifest keyed by module || Clear ownership and visibility.
+D) Let them chat with each other || Complexity.
+EXPLAIN: Scoping and a shared manifest.
+TRAP: Unscoped parallel exploration.
+
+=== D5-055
+objective: 5.4
+difficulty: medium
+type: multi
+Q:
+Which TWO symptoms indicate that a session needs context management? (Choose 2.)
+A) The user is happy || Not a symptom.
+B) Tests pass || Not a symptom.
+C*) The agent re-reads files it already analysed and forgets earlier conclusions || Loss of earlier context.
+D) The session is 2 minutes old || Not a symptom.
+E*) Responses reference generic patterns rather than specific code seen earlier || Degradation.
+EXPLAIN: Watch for forgetting and generic answers.
+TRAP: Ignoring early signs.
+
+=== D5-056
+objective: 5.4
+difficulty: easy
+type: single
+Q:
+Why is subagent delegation useful for verbose investigations?
+A) Subagents never make mistakes || No.
+B*) Verbose output stays in the subagent's context; only a concise result returns to the main session || Isolation.
+C) Subagents are free || No.
+D) It disables tools || No.
+EXPLAIN: Protect the main context.
+TRAP: Thinking it's about cost alone.

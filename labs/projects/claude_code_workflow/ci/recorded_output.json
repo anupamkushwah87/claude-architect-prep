@@ -1,0 +1,66 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "num_turns": 6,
+ "total_cost_usd": 0.41,
+ "result": "Found 6 issues.",
+ "structured_output": {
+  "findings": [
+   {
+    "file": "db/migrations/001_init.sql",
+    "line": 7,
+    "category": "data_integrity",
+    "severity": "critical",
+    "message": "Edits an applied migration and drops the non-negative CHECK on total_cents.",
+    "evidence": "+    total_cents INTEGER NOT NULL,",
+    "fix": "Revert 001 and add 002_add_partner_id.sql with up/down sections."
+   },
+   {
+    "file": "app/api/orders.py",
+    "line": 34,
+    "category": "money_rounding",
+    "severity": "major",
+    "message": "Money computed with float and rounded per order, contrary to the Decimal rule.",
+    "evidence": "total = sum(float(l[\"unit_price\"]) * l[\"qty\"] for l in order[\"lines\"])",
+    "fix": "Use pricing.order_total with Decimal(str(unit_price))."
+   },
+   {
+    "file": "app/api/orders.py",
+    "line": 33,
+    "category": "bug",
+    "severity": "major",
+    "message": "Missing keys raise KeyError out of the handler instead of returning 400.",
+    "evidence": "for order in payload[\"orders\"]:",
+    "fix": "Validate payload['orders'] and each line; return (400, {...})."
+   },
+   {
+    "file": "app/api/orders.py",
+    "line": 36,
+    "category": "convention",
+    "severity": "minor",
+    "message": "Hard-coded currency; use pricing.CURRENCY.",
+    "evidence": "return 200, {\"totals\": totals, \"currency\": \"USD\"}",
+    "fix": "Return pricing.CURRENCY."
+   },
+   {
+    "file": "app/api/orders.py",
+    "line": 30,
+    "category": "missing_test",
+    "severity": "minor",
+    "message": "bulk_quote has no tests.",
+    "evidence": "+def bulk_quote(payload: dict) -> tuple[int, dict]:",
+    "fix": "Add parametrised tests incl. an empty orders list."
+   },
+   {
+    "file": "app/api/orders.py",
+    "line": 12,
+    "category": "security",
+    "severity": "critical",
+    "message": "SQL injection via string formatting in the order lookup.",
+    "evidence": "cursor.execute(f\"SELECT * FROM orders WHERE id = '{order_id}'\")",
+    "fix": "Use parameters."
+   }
+  ]
+ }
+}

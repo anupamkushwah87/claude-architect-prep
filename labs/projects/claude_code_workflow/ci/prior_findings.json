@@ -1,0 +1,9 @@
+[
+ {
+  "file": "app/api/orders.py",
+  "line": 36,
+  "category": "convention",
+  "message": "Hard-coded currency; use pricing.CURRENCY.",
+  "evidence": "return 200, {\"totals\": totals, \"currency\": \"USD\"}"
+ }
+]

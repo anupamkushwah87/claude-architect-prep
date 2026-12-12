@@ -1,0 +1,269 @@
+=== D1-001
+objective: 1.1
+difficulty: easy
+type: single
+Q:
+In a manual agentic loop built on the Messages API, which condition should decide whether the loop continues to execute tools?
+A) The response contains more than one content block || Text plus a tool block can appear, but block count says nothing about intent.
+B) The assistant text contains the phrase "I will now call a tool" || Parsing natural language is unreliable; the API gives an explicit signal.
+C*) The response `stop_reason` equals `"tool_use"` || This is the documented signal that the model is requesting tool execution.
+D) A fixed counter reaches 10 iterations || A safety cap is useful, but it is not the primary continuation signal.
+EXPLAIN: The loop runs while `stop_reason == "tool_use"`: execute each `tool_use` block, append the results, and call again. `end_turn` means the model is done.
+TRAP: Inferring control flow from the model's prose instead of the structured `stop_reason`.
+
+=== D1-002
+objective: 1.1
+difficulty: easy
+type: single
+Q:
+After executing a tool requested by Claude, how should the result be sent back on the next request?
+A*) In a user message containing a `tool_result` block whose `tool_use_id` matches the request || The id ties each result to the specific `tool_use` block.
+B) As a plain user text message: "The tool returned …" || Plain text loses the linkage to the tool call and is not the documented format.
+C) As an assistant message with the output text || Tool results come from the user/client side, not from the assistant.
+D) As a new system prompt containing the tool output || System prompts are not the channel for tool results and would break the message structure.
+EXPLAIN: Append the assistant's full response content (including the `tool_use` block), then a user message with `tool_result` blocks referencing each `tool_use_id`.
+TRAP: Dropping the assistant turn or the id linkage when building history.
+
+=== D1-003
+objective: 1.1
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A support agent's loop sometimes exits after the model says "Let me look up the order" but before any tool runs. The code checks `if "tool" in response.content[0].text` to decide whether to continue. What is the best fix?
+A) Check every text block for the word "order" || Still keyword parsing; brittle and wrong.
+B) Increase `max_tokens` so the model finishes its sentence || Token limits are not the cause of the misrouted control flow.
+C*) Branch on `response.stop_reason == "tool_use"` and iterate over all `tool_use` blocks in `response.content` || Uses the explicit signal and handles text blocks that precede tool calls.
+D) Add "always call tools immediately" to the system prompt || The model may comply more often but the loop logic stays broken.
+EXPLAIN: The first content block is often a text preamble; the tool request can be in a later block. Control flow must use `stop_reason` and scan all blocks.
+TRAP: Assuming the tool call is always the first content block.
+
+=== D1-004
+objective: 1.1
+difficulty: medium
+type: single
+Q:
+Claude returns two `tool_use` blocks in one response (parallel tool use). How should your loop return the results?
+A) Merge both outputs into a single `tool_result` with the first id || Each call needs its own result keyed by its own id.
+B*) Send one user message containing both `tool_result` blocks, each with its own `tool_use_id` || All results for the turn go back together in a single user message.
+C) Execute only the first tool and ignore the second || The model expects a result for every tool call it made.
+D) Send two separate user messages, one per result || Results for one assistant turn belong together; separate messages break the expected structure.
+EXPLAIN: Every `tool_use` block in the assistant turn must receive a matching `tool_result`, and they are returned together in the next user message.
+TRAP: Splitting parallel results across several user messages or skipping one.
+
+=== D1-005
+objective: 1.1
+difficulty: medium
+type: multi
+Q:
+Which TWO are legitimate reasons to stop an agentic loop? (Choose 2.)
+A) The assistant text includes the word "done" || Natural-language heuristics are unreliable termination signals.
+B*) `stop_reason` is `"end_turn"` || The model has finished and produced its final answer.
+C*) A safety iteration or budget cap is reached, after which the run is logged and escalated || A bounded loop with an explicit cap prevents runaway cost; it should be surfaced, not silent.
+D) The response has no text block || Tool-only responses are normal mid-loop.
+E) A tool returned an error result || Errors should usually be fed back so the model can recover, not end the loop.
+EXPLAIN: Natural completion (`end_turn`) and explicit safety limits are valid exits. Tool errors are information for the model, not loop terminators.
+TRAP: Treating a tool error or missing text as completion.
+
+=== D1-006
+objective: 1.1
+difficulty: hard
+type: single
+scenario: Multi-Agent Research System
+Q:
+An agent loop repeatedly calls `web_search` with near-identical queries for 40 iterations before the safety cap ends it. Logs show each search returns results. What design change most directly addresses the root cause?
+A) Lower the iteration cap to 10 || Limits cost but the agent still fails to make progress.
+B) Switch to a larger model || May help slightly but doesn't address why the agent doesn't recognise sufficiency.
+C) Disable parallel tool calls || Unrelated to repeated sequential searches.
+D*) Give the agent explicit completion criteria (what evidence is enough) and have tool results summarise what has already been covered || The agent loops because it lacks a definition of "done" and visibility into coverage.
+EXPLAIN: Model-driven loops need a clear goal and stopping criteria. Without them, an agent keeps "researching". Caps are a backstop, not a fix.
+TRAP: Treating the safety cap as the solution instead of a guardrail.
+
+=== D1-007
+objective: 1.1
+difficulty: easy
+type: single
+Q:
+What distinguishes an agentic loop from a fixed workflow?
+A) Workflows cannot call an LLM more than once || Workflows can chain many LLM calls in code-defined order.
+B) Agentic loops require the Agent SDK || A manual Messages API loop is also agentic.
+C*) In an agentic loop the model decides which tool to call next based on results; in a workflow, code defines the sequence || The model drives control flow dynamically.
+D) Agentic loops never use tools || Tools are central to agentic loops.
+EXPLAIN: The distinction is who decides the next step: the model (agent) or your code (workflow).
+TRAP: Equating "agent" with a specific SDK.
+
+=== D1-008
+objective: 1.1
+difficulty: medium
+type: single
+Q:
+Your loop appends only `response.content[0].text` to the message history instead of the full content list. What will most likely happen on the next request after a tool call?
+A*) The API rejects the request or the model loses track, because the `tool_result` references a `tool_use` id that is no longer in history || Results must follow the assistant turn that contains the corresponding tool_use block.
+B) The response will be cached more efficiently || Corrupting history doesn't improve caching.
+C) The model will re-run the same tool automatically || The client executes tools; the API doesn't.
+D) Nothing; text is all the model needs || The `tool_use` block is required for the matching `tool_result`.
+EXPLAIN: Append the complete assistant `content` (all blocks) so `tool_use` ids, thinking blocks and text are preserved.
+TRAP: Storing only the text of assistant turns.
+
+=== D1-009
+objective: 1.1
+difficulty: medium
+type: single
+Q:
+A tool call fails because the downstream service timed out. What should the loop send back to the model?
+A*) A `tool_result` with `is_error: true` and a structured message (error type, whether it is retryable) || The model can retry, choose an alternative, or explain the problem.
+B) Raise an exception and end the conversation || Ends recovery prematurely; many failures are recoverable.
+C) An empty string as the result || Indistinguishable from "no data", which misleads the model.
+D) Nothing — skip the result and call the API again || The model expects a result for its call; omitting it breaks the protocol.
+EXPLAIN: Errors are information. Returning them with `is_error` lets the model reason about recovery.
+TRAP: Silently swallowing failures as empty results.
+
+=== D1-010
+objective: 1.1
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+Your agent must never issue a refund before verifying the customer's identity. In testing, the model calls `verify_identity` first 97% of the time. Which approach makes this guarantee hold?
+A) Add three few-shot examples showing verification first || Improves frequency but cannot guarantee it.
+B) Move the instruction to the top of the system prompt in capitals || Still probabilistic.
+C) Lower temperature to 0 || Sampling settings don't create guarantees (and may not be adjustable on newer models).
+D*) Enforce in code: the `issue_refund` handler (or a pre-tool hook) blocks the call unless verification succeeded in this session || A programmatic prerequisite makes the ordering deterministic.
+EXPLAIN: When a business rule must always hold, enforce it outside the model — in the tool handler or a hook — and return an error telling the model what to do first.
+TRAP: Believing a high compliance rate equals a guarantee.
+
+=== D1-011
+objective: 1.1
+difficulty: easy
+type: single
+Q:
+What does `stop_reason: "max_tokens"` indicate in the middle of an agent loop?
+A) The model finished its answer || That is `end_turn`.
+B) The conversation exceeded the context window || A context overflow is an error, not this stop reason.
+C*) The output was cut off at the token limit, so the turn is incomplete || The response may be truncated, possibly mid tool-input.
+D) The model wants to use a tool || That is `tool_use`.
+EXPLAIN: Treat `max_tokens` as incomplete output: raise the limit or continue appropriately; never treat it as a valid final answer or run a truncated tool input.
+TRAP: Treating every non-tool stop as successful completion.
+
+=== D1-012
+objective: 1.1
+difficulty: medium
+type: multi
+Q:
+Which THREE belong in a production-quality agent loop? (Choose 3.)
+A) Parsing the model's text to detect tool requests || Use `stop_reason` and `tool_use` blocks.
+B*) Structured error results returned to the model || Enables recovery.
+C) Removing older tool results without any summary on every turn || Discarding results without care can lose critical facts.
+D*) A maximum-iterations or budget guard || Prevents runaway loops.
+E*) Logging of each tool call, input and result || Enables debugging and audit.
+EXPLAIN: Guards, observability and structured errors are standard. Context trimming must preserve key facts, and control flow must use structured signals.
+TRAP: Choosing text parsing as a "robustness" feature.
+
+=== D1-013
+objective: 1.1
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A developer asks whether they must write the tool loop themselves when using the Claude Agent SDK. What is accurate?
+A) Yes, unless they use the Batch API || Batching is unrelated to agent loops.
+B) Yes, the Agent SDK only sends single messages || The Agent SDK runs the agent loop for you.
+C*) No, `query()` runs the loop, executing built-in tools and MCP tools, and streams messages back; you configure it with options and hooks || The SDK packages the Claude Code harness.
+D) No, but only custom tools can be used, not file tools || Built-in tools (Read, Edit, Bash, Grep, Glob…) are included.
+EXPLAIN: The Agent SDK supplies the loop, tools, permissions, hooks, subagents and sessions; you supply the prompt and options.
+TRAP: Confusing the Agent SDK with the plain Messages API.
+
+=== D1-014
+objective: 1.1
+difficulty: hard
+type: single
+Q:
+A loop receives `stop_reason: "pause_turn"` while using a server-side tool. What is the right handling?
+A*) Append the assistant content as-is and send the request again so the model can continue its turn || The documented handling is to continue the paused turn.
+B) Add a user message saying "continue" with new instructions || Not required; resend with the assistant content appended.
+C) Treat it as an error and abort || It is a normal signal for long server-tool turns.
+D) Switch models and retry || Unnecessary.
+EXPLAIN: `pause_turn` means the server paused a long-running turn; resend with the partial assistant content so it can resume.
+TRAP: Treating unfamiliar stop reasons as fatal.
+
+=== D1-015
+objective: 1.1
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+A pipeline always calls three steps in the same order: OCR → extract fields → validate. A teammate proposes rebuilding it as an autonomous agent with tools. What is the best assessment?
+A) Use an agent but disable all tools || Then it isn't an agent.
+B) An agent is always better because it adapts || Adds cost, latency and unpredictability without benefit for a fixed sequence.
+C) Use three agents in parallel || The steps depend on each other.
+D*) Keep it as a code-orchestrated workflow; agents are for open-ended tasks where the path can't be predicted || Predictable sequences are better as workflows.
+EXPLAIN: Prefer the simplest architecture that works. Use agents when the model must choose steps dynamically.
+TRAP: Over-engineering deterministic pipelines as agents.
+
+=== D1-016
+objective: 1.1
+difficulty: medium
+type: single
+Q:
+Which statement about tool results in the context window is correct?
+A*) Large raw tool outputs accumulate across iterations and can crowd out important context, so trimming or summarising returns is often needed || Verbose results are a common cause of context bloat.
+B) The API automatically deletes tool results after each turn || Not by default; history is what you send.
+C) Tool results are free; they don't count toward context || They are tokens like any other content.
+D) Only the latest tool result is visible to the model || Everything you send is visible.
+EXPLAIN: Return only relevant fields from tools and consider summarising old results to keep context focused.
+TRAP: Returning entire API payloads from tools.
+
+=== D1-017
+objective: 1.1
+difficulty: hard
+type: multi
+scenario: Customer Support Resolution Agent
+Q:
+A support agent sometimes answers from memory instead of calling `get_order` and quotes wrong delivery dates. Which TWO changes most directly improve correct tool usage? (Choose 2.)
+A) Force `tool_choice` to `get_order` on every request || Forces a call even when not needed, and forced tool choice is rejected on some current models.
+B) Remove all other tools from the agent || Breaks other tasks.
+C*) Improve the `get_order` description: when to use it, what it returns, and that dates must come from it || Tool selection depends heavily on descriptions.
+D) Increase the context window || Not the cause.
+E*) Add an instruction and an example showing that order-specific facts must always be looked up, never guessed || Clear criteria plus examples guide behaviour.
+EXPLAIN: Better descriptions and explicit criteria with examples are the primary levers for tool selection. Forced tool choice is a blunt instrument and not available on every model.
+TRAP: Reaching for forced tool choice as a general fix.
+
+=== D1-018
+objective: 1.1
+difficulty: easy
+type: single
+Q:
+In the Messages API, who executes a user-defined (client) tool?
+A*) Your application code, which then returns the result || Claude requests; your code executes.
+B) The MCP Inspector || A debugging tool, not an executor.
+C) The model itself, internally || The model can only request the call.
+D) Anthropic's servers || Only server tools run on Anthropic infrastructure.
+EXPLAIN: Claude emits a `tool_use` block; your code runs the function and returns a `tool_result`.
+TRAP: Assuming Claude can run your functions directly.
+
+=== D1-019
+objective: 1.1
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+An agent working through a refactor keeps calling the test runner after each small edit, making runs slow and expensive. Tests take 4 minutes. What is the best adjustment?
+A*) Give guidance on when to run tests (after a coherent set of changes, and targeted tests first) and return concise test summaries || Shapes tool use without losing verification.
+B) Remove the test tool || Loses verification.
+C) Make the tool return "passed" immediately || Fakes results.
+D) Force the model to call tests only at the end via `tool_choice` || Forcing tool choice doesn't express timing and is rejected on some models.
+EXPLAIN: Tool usage patterns are shaped by instructions, tool descriptions and concise outputs.
+TRAP: Faking or removing verification to save time.
+
+=== D1-020
+objective: 1.1
+difficulty: hard
+type: single
+Q:
+An agent loop uses Claude Opus 5.5. A developer sets `tool_choice={"type": "tool", "name": "classify"}` to guarantee a structured classification and receives a 400 error. What is the recommended alternative?
+A) Retry the same request until it succeeds || The parameter is rejected deterministically.
+B*) Use structured outputs (`output_config.format` with a JSON schema) or `tool_choice: auto` with a strict tool and a clear instruction || These are the supported ways to get guaranteed structure there.
+C) Set `thinking` to disabled so forced tool choice works || Thinking cannot be disabled on that model either.
+D) Use assistant prefill with `{` || Prefill isn't supported on current models.
+EXPLAIN: On current top models, forced tool choice returns 400. Use JSON-schema structured outputs, or auto + strict tools.
+TRAP: Assuming older tool_choice patterns work on every model.

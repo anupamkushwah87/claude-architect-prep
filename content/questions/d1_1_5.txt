@@ -1,0 +1,255 @@
+=== D1-078
+objective: 1.5
+difficulty: easy
+type: single
+Q:
+Which Agent SDK hook event runs before a tool executes and can block it?
+A) `SessionStart` || Runs at session start.
+B) `PostToolUse` || Runs after the tool.
+C) `Stop` || Runs when the agent finishes.
+D*) `PreToolUse` || Runs before execution and can deny the call.
+EXPLAIN: PreToolUse can allow, deny or ask, and can modify the input.
+TRAP: Using PostToolUse to prevent actions.
+
+=== D1-079
+objective: 1.5
+difficulty: medium
+type: single
+Q:
+A PreToolUse hook in the Python Agent SDK wants to block a call and tell Claude why. What should it return?
+A) Raise `SystemExit(2)` inside the callback || That's not how SDK callback hooks signal decisions.
+B) Return `None` || Means no decision.
+C) `{"block": True}` || Not the documented shape.
+D*) `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "..."}}` || Documented deny shape with a reason Claude sees.
+EXPLAIN: Return a PreToolUse permission decision with a reason so Claude can adapt.
+TRAP: Mixing up SDK callback hooks with shell-command hook exit codes.
+
+=== D1-080
+objective: 1.5
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+Different backend tools return dates as Unix timestamps, ISO strings and "MM/DD/YYYY". The agent sometimes misreads them. What is the best place to fix this?
+A) Use a larger model || Doesn't fix inconsistent inputs.
+B) Ask the model to be careful with dates || Probabilistic.
+C*) A PostToolUse hook (or tool wrapper) that normalises all dates to ISO 8601 before Claude sees them || Deterministic normalisation.
+D) Remove date fields || Loses data.
+EXPLAIN: Normalising tool output in code gives the model consistent data.
+TRAP: Asking the model to compensate for messy data.
+
+=== D1-081
+objective: 1.5
+difficulty: medium
+type: multi
+Q:
+Which TWO are appropriate uses of PreToolUse hooks? (Choose 2.)
+A) Summarising the tool's output after it runs || That's PostToolUse.
+B*) Denying `Bash` commands that match a dangerous pattern (e.g. `rm -rf /`) || Blocking unsafe actions.
+C*) Rewriting tool input, e.g. redirecting writes into a sandbox directory || `updatedInput` can modify input.
+D) Changing which model runs the session || Not a hook function.
+E) Improving the model's reasoning quality || Hooks don't change reasoning.
+EXPLAIN: PreToolUse validates, blocks or modifies calls before execution.
+TRAP: Confusing pre- and post-execution capabilities.
+
+=== D1-082
+objective: 1.5
+difficulty: easy
+type: single
+Q:
+What does the `matcher` in a `HookMatcher` do?
+A*) Filters which tools trigger the hook (e.g. "Bash" or "Write|Edit") || Matches tool names.
+B) Matches user messages || Not for tool hooks.
+C) Sets the hook timeout || Separate parameter.
+D) Selects which model to use || Unrelated.
+EXPLAIN: Matchers scope hooks to specific tools.
+TRAP: Running heavy hooks on every tool unnecessarily.
+
+=== D1-083
+objective: 1.5
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+Compliance requires that refunds over $500 are blocked and escalated, even if the model attempts them. Which implementation is most robust?
+A) A system-prompt rule plus examples || Advisory.
+B) A nightly job that reverses large refunds || Customer impact and risk.
+C) A PostToolUse hook that logs large refunds || Too late; the refund executed.
+D*) A PreToolUse hook on `process_refund` that denies amounts > 500 with a reason telling Claude to escalate || Deterministic interception with recovery guidance.
+EXPLAIN: Intercept before execution; give the model a reason so it escalates.
+TRAP: Using after-the-fact controls for preventive requirements.
+
+=== D1-084
+objective: 1.5
+difficulty: medium
+type: single
+Q:
+In Claude Code (settings.json command hooks), how does a PreToolUse shell hook block a tool call and send feedback to Claude?
+A) Exit with code 1 || Non-blocking error.
+B) Delete the tool from settings || Not a runtime decision.
+C) Exit with code 0 and print to stdout || Exit 0 is success.
+D*) Exit with code 2; stderr is shown to Claude as the reason || Exit code 2 blocks.
+EXPLAIN: Command hooks block with exit code 2 (or JSON decision output); stderr explains why.
+TRAP: Assuming any non-zero exit blocks.
+
+=== D1-085
+objective: 1.5
+difficulty: medium
+type: single
+Q:
+A PostToolUse hook in the Agent SDK wants to give Claude extra information about the result (e.g. "this record is stale"). Which output field fits?
+A) `systemPrompt` || Not a hook output.
+B*) `additionalContext` in `hookSpecificOutput` || Adds context for Claude after the tool runs.
+C) `updatedInput` || Modifies input before execution (PreToolUse).
+D) `permissionDecision` || A PreToolUse field.
+EXPLAIN: PostToolUse can add context (and for MCP tools, replace output).
+TRAP: Using PreToolUse fields in PostToolUse.
+
+=== D1-086
+objective: 1.5
+difficulty: hard
+type: single
+scenario: Structured Data Extraction
+Q:
+An MCP tool returns customer records containing full card numbers. The agent must never see them. Which approach is most reliable?
+A) Ask users not to store card numbers || Not a technical control.
+B) Instruct Claude not to repeat card numbers || It still sees them.
+C*) Redact in the MCP server itself, or use a PostToolUse hook to replace the MCP tool output with a redacted version before Claude sees it || Data never reaches the model unredacted.
+D) Encrypt the conversation history || The model still receives plaintext.
+EXPLAIN: Remove sensitive data at the source or intercept the output deterministically.
+TRAP: Relying on the model to ignore data it has already seen.
+
+=== D1-087
+objective: 1.5
+difficulty: easy
+type: single
+Q:
+Which statement about hooks is true?
+A) Hooks are suggestions the model may ignore || They run as code.
+B*) Hooks execute deterministically at defined lifecycle points, independent of model judgement || That's their value.
+C) Hooks run only in CI || They run wherever configured.
+D) Hooks can only log events || They can block and modify.
+EXPLAIN: Hooks give deterministic control around the agent loop.
+TRAP: Treating hooks as soft guidance.
+
+=== D1-088
+objective: 1.5
+difficulty: medium
+type: multi
+scenario: Code Generation with Claude Code
+Q:
+A team wants every file Claude edits to be auto-formatted and wants edits to `.env` files blocked. Which TWO hook configurations fit? (Choose 2.)
+A*) PreToolUse on `Edit|Write` that blocks paths matching `.env` || Prevents the edit.
+B) PreToolUse running the formatter before edits || The file hasn't changed yet.
+C) Stop hook that deletes `.env` || Destructive and wrong.
+D*) PostToolUse on `Edit|Write` running the formatter on the edited file || Formatting after edits.
+E) A CLAUDE.md line "please format files" || Advisory.
+EXPLAIN: Post for reactions (formatting), Pre for prevention (blocking).
+TRAP: Swapping pre/post responsibilities.
+
+=== D1-089
+objective: 1.5
+difficulty: hard
+type: single
+Q:
+A hook needs the tool's input to decide whether to block a command. Where does it get it?
+A) It can't; hooks only see the tool name || They see the input too.
+B*) From the hook input data, which includes `tool_name` and `tool_input` || Provided by the harness.
+C) From environment variables only || Not where tool input is passed for SDK callbacks.
+D) By parsing the model's last text message || Unreliable.
+EXPLAIN: Hook callbacks receive structured input including the tool's arguments.
+TRAP: Trying to infer tool inputs from text.
+
+=== D1-090
+objective: 1.5
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A tool returns 200 fields per order, but the agent needs 8. Responses bloat the context. What's the cleanest fix?
+A) Tell Claude to ignore irrelevant fields || It still consumes tokens.
+B) Call the tool less often || Doesn't fix per-call bloat.
+C*) Trim the result to relevant fields in the tool wrapper (or a PostToolUse hook for MCP output) || Less noise and fewer tokens.
+D) Increase context window || Symptom treatment.
+EXPLAIN: Shape tool outputs to what the agent needs.
+TRAP: Passing raw payloads.
+
+=== D1-091
+objective: 1.5
+difficulty: medium
+type: single
+Q:
+Which hook event is most appropriate for auditing every tool call result to a compliance log?
+A) `PreCompact` || About compaction.
+B) `PreToolUse` || Runs before results exist.
+C) `UserPromptSubmit` || About user prompts.
+D*) `PostToolUse` || Has access to the tool response.
+EXPLAIN: Results are available after execution.
+TRAP: Logging results in PreToolUse.
+
+=== D1-092
+objective: 1.5
+difficulty: hard
+type: single
+Q:
+A PreToolUse hook returns `permissionDecision: "allow"` for a Bash command while the session's permission mode would otherwise prompt. What is the hook doing?
+A) Running the command twice || No.
+B) Disabling all future prompts || Only for that call.
+C*) Approving the call programmatically, so the user isn't prompted for that call || Hooks can allow, deny or ask.
+D) Nothing; hooks can't affect permissions || They can make permission decisions.
+EXPLAIN: Hooks can approve, deny or escalate individual calls — powerful, so match narrowly.
+TRAP: Broad allow rules in hooks that bypass safety.
+
+=== D1-093
+objective: 1.5
+difficulty: easy
+type: single
+Q:
+What is "data normalisation" in the context of agent hooks?
+A) Compressing the context || Different concern.
+B) Training the model on clean data || Not a hook function.
+C*) Converting tool inputs/outputs into a consistent format (units, dates, field names) in code || Consistent data for the model.
+D) Removing all numbers || Nonsense.
+EXPLAIN: Normalisation in hooks or wrappers prevents misinterpretation.
+TRAP: Expecting the model to reconcile formats.
+
+=== D1-094
+objective: 1.5
+difficulty: medium
+type: multi
+Q:
+Which TWO statements about hook design are best practice? (Choose 2.)
+A*) Give a clear reason when denying, so Claude can choose a valid alternative || Enables recovery.
+B) Put business logic only in hooks and none in tools || Both layers can validate.
+C*) Keep hooks fast and set timeouts, because they run in the loop's critical path || Slow hooks slow every call.
+D) Match every tool with every hook || Unnecessary overhead.
+E) Deny silently to avoid confusing the model || Causes loops.
+EXPLAIN: Fast, scoped hooks with informative denials.
+TRAP: Silent denials.
+
+=== D1-095
+objective: 1.5
+difficulty: hard
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+In CI, Claude must never run `git push`. The team uses `--allowedTools` with `Bash`. Which addition best enforces the rule while keeping Bash available?
+A) Run CI at night || Irrelevant.
+B) A CLAUDE.md note || Advisory.
+C*) A deny rule for `Bash(git push:*)` and/or a PreToolUse hook that blocks push commands || Configuration/hook enforcement.
+D) Remove git from the image entirely || May break other needed git commands.
+EXPLAIN: Permission deny rules and hooks enforce command-level restrictions.
+TRAP: Choosing prompt text for enforcement.
+
+=== D1-096
+objective: 1.5
+difficulty: medium
+type: single
+Q:
+A PreToolUse hook rewrites `tool_input` to add `--dry-run` to deployment commands. Which output key does this rely on?
+A) `decision: "block"` || Blocks instead.
+B) `additionalContext` || Adds context but doesn't change input.
+C*) `updatedInput` || Replaces the input passed to the tool.
+D) `systemMessage` only || Doesn't change input.
+EXPLAIN: `updatedInput` (with an allow decision) modifies arguments before execution.
+TRAP: Assuming hooks can only allow/deny.

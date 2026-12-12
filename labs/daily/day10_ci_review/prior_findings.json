@@ -1,0 +1,3 @@
+[
+  {"file": "app/api/orders.py", "line": 42, "severity": "major", "message": "Order total is computed with float; use Decimal", "evidence": "total = sum(float(i.price) for i in items)"}
+]

@@ -1,0 +1,228 @@
+=== D3-001
+objective: 3.1
+difficulty: easy
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Where should team-wide project conventions for Claude Code live so every developer gets them?
+A) A Slack message || Not loaded by Claude Code.
+B*) The project's `CLAUDE.md` (or `.claude/CLAUDE.md`), committed to the repository || Shared through version control.
+C) Each developer's shell profile || Not loaded as memory.
+D) `~/.claude/CLAUDE.md` || User-level; not shared.
+EXPLAIN: Project memory is checked in; user memory is personal.
+TRAP: Putting team rules in user-level files.
+
+=== D3-002
+objective: 3.1
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A new team member reports Claude ignores the team's testing conventions, while others see them applied. The conventions are in a senior engineer's `~/.claude/CLAUDE.md`. What's the fix?
+A) Re-install Claude Code || Unrelated.
+B*) Move the conventions into the project `CLAUDE.md` in the repository || Shared project memory.
+C) Put them in `.mcp.json` || Wrong file.
+D) Ask the new member to restart Claude Code || Doesn't load another user's file.
+EXPLAIN: User-level memory is per user; team rules belong in project memory.
+TRAP: Diagnosing a configuration scope issue as a tool bug.
+
+=== D3-003
+objective: 3.1
+difficulty: medium
+type: single
+Q:
+How can a large CLAUDE.md be organised into modular files?
+A) Use HTML iframes || No.
+B*) Use `@path/to/file` imports, and/or topic rule files in `.claude/rules/` || Modular organisation.
+C) It can't; it must be one file || Imports exist.
+D) Put sections in separate git branches || No.
+EXPLAIN: Imports and rules directories keep memory maintainable.
+TRAP: One giant file.
+
+=== D3-004
+objective: 3.1
+difficulty: medium
+type: multi
+Q:
+Which TWO statements about CLAUDE.md files in subdirectories are correct? (Choose 2.)
+A*) A CLAUDE.md in a subdirectory can hold conventions specific to that part of the codebase || Scoped guidance.
+B) They override and delete the root CLAUDE.md || They add to it.
+C) They're ignored entirely || They're used.
+D*) Subdirectory CLAUDE.md files are loaded when Claude works with files in that subtree, not necessarily at startup || Loaded on demand.
+E) They must be named `CLAUDE.local.md` || No.
+EXPLAIN: Hierarchical memory adds context as Claude enters subtrees.
+TRAP: Assuming all memory loads at startup.
+
+=== D3-005
+objective: 3.1
+difficulty: easy
+type: single
+Q:
+Which slash command opens memory files for editing in a Claude Code session?
+A) `/init` || Generates an initial CLAUDE.md.
+B*) `/memory` || Edit memory files.
+C) `/agents` || Manages subagents.
+D) `/config` || Settings.
+EXPLAIN: `/memory` lets you view/edit the loaded memory files; `/init` bootstraps one.
+TRAP: Confusing `/memory` and `/init`.
+
+=== D3-006
+objective: 3.1
+difficulty: medium
+type: single
+Q:
+What's the best content for a project CLAUDE.md?
+A*) Concise, high-value guidance: build/test commands, key conventions, architecture pointers, gotchas || Context-efficient memory.
+B) API keys for convenience || Never.
+C) Personal preferences of one developer || Belong at user level.
+D) Full copies of all documentation || Too long; wastes context.
+EXPLAIN: CLAUDE.md loads into context; keep it focused and accurate.
+TRAP: Treating CLAUDE.md as a wiki dump.
+
+=== D3-007
+objective: 3.1
+difficulty: hard
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A monorepo has `frontend/` (React) and `backend/` (Go) with very different conventions. The root CLAUDE.md is 900 lines and Claude mixes conventions. What's the best restructuring?
+A) Duplicate everything in both folders || Maintenance burden.
+B*) Keep shared rules in the root; move area-specific conventions to `frontend/CLAUDE.md` and `backend/CLAUDE.md` (or path-scoped rules) || Scoped, smaller memory.
+C) Put both in user memory || Not shared; still mixed.
+D) Delete the CLAUDE.md || Loses guidance.
+EXPLAIN: Hierarchy and scoping keep relevant guidance in context.
+TRAP: One huge root file for heterogeneous code.
+
+=== D3-008
+objective: 3.1
+difficulty: medium
+type: single
+Q:
+A developer wants personal, project-specific notes (local URLs, test accounts) that shouldn't be committed. Where should they go?
+A) `.mcp.json` || Wrong file.
+B*) A local, git-ignored memory file for that project (or an import from the user's home directory) || Personal and uncommitted.
+C) The README || Committed.
+D) Project CLAUDE.md || Committed.
+EXPLAIN: Keep personal project notes out of shared files.
+TRAP: Committing personal details.
+
+=== D3-009
+objective: 3.1
+difficulty: hard
+type: single
+Q:
+A CLAUDE.md says "use npm test" but the project switched to pnpm months ago. Claude keeps running npm. What's the lesson?
+A*) Memory files must be maintained like code; outdated instructions are followed faithfully || Keep memory accurate.
+B) Claude ignores CLAUDE.md || It followed it.
+C) Add more emphasis || Wrong content.
+D) Use a bigger model || Wouldn't fix wrong instructions.
+EXPLAIN: Treat CLAUDE.md as living documentation reviewed with code changes.
+TRAP: Blaming the model for stale instructions.
+
+=== D3-010
+objective: 3.1
+difficulty: easy
+type: single
+Q:
+Which file applies personal preferences across all of a user's projects?
+A) `.claude/settings.json` || Project settings.
+B*) `~/.claude/CLAUDE.md` || User memory.
+C) `.mcp.json` || MCP config.
+D) `./CLAUDE.md` || Project.
+EXPLAIN: User memory follows the user everywhere.
+TRAP: Location confusion.
+
+=== D3-011
+objective: 3.1
+difficulty: medium
+type: multi
+scenario: Developer Productivity with Claude
+Q:
+Which TWO belong in user-level memory rather than project memory? (Choose 2.)
+A) "API handlers live in `internal/api`" || Project-specific.
+B*) "Use my preferred editor shortcuts in suggestions" || Personal.
+C*) "I prefer concise explanations" || Personal style.
+D) "Run `make test` before committing" || Project-specific.
+E) "This repo uses conventional commits" || Project-specific.
+EXPLAIN: Personal preferences → user; repo facts → project.
+TRAP: Mixing scopes.
+
+=== D3-012
+objective: 3.1
+difficulty: medium
+type: single
+Q:
+What does the `/init` command do?
+A) Initialises git || No.
+B*) Analyses the codebase and generates a starting CLAUDE.md || Bootstrap memory.
+C) Resets all settings || No.
+D) Installs Claude Code || No.
+EXPLAIN: Review and refine the generated file; don't accept it blindly.
+TRAP: Treating generated memory as final.
+
+=== D3-013
+objective: 3.1
+difficulty: hard
+type: single
+Q:
+An organisation must ensure security guidelines apply to all developers' Claude Code sessions, and individuals must not be able to remove them. Which mechanism fits?
+A*) Enterprise/managed policy memory and managed settings deployed by IT || Organisation-wide, centrally managed.
+B) A wiki page || Not loaded.
+C) User memory on each laptop || Editable by users.
+D) Project CLAUDE.md || Editable per repo.
+EXPLAIN: Managed (enterprise) configuration sits at the top of the hierarchy.
+TRAP: Relying on per-repo files for org-wide policy.
+
+=== D3-014
+objective: 3.1
+difficulty: medium
+type: single
+Q:
+How do CLAUDE.md files at different levels combine?
+A) Only the user file is used if present || No.
+B*) They're loaded together, with more specific (closer) files adding to broader ones || Layered memory.
+C) Only the deepest file is used || They combine.
+D) They're merged alphabetically || No.
+EXPLAIN: Hierarchy layers enterprise, user, project and subdirectory memory.
+TRAP: Assuming single-file precedence.
+
+=== D3-015
+objective: 3.1
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Claude keeps re-discovering how to run the dev server each session. What's the simplest fix?
+A) Write it in each prompt || Repetitive.
+B) Create an MCP server for it || Overkill.
+C*) Add the command to the project CLAUDE.md || Persistent project memory.
+D) Use plan mode || Unrelated.
+EXPLAIN: Frequently needed facts belong in memory.
+TRAP: Repeating instructions manually.
+
+=== D3-016
+objective: 3.1
+difficulty: hard
+type: multi
+Q:
+Which TWO practices keep CLAUDE.md effective as a project grows? (Choose 2.)
+A*) Split detailed topics into imported files or path-scoped rules || Load only what's relevant.
+B) Paste every architectural document into it || Context bloat.
+C) Write rules as long narratives || Hard to follow.
+D*) Review memory in code review when conventions change || Keeps it accurate.
+E) Never update it after creation || Goes stale.
+EXPLAIN: Modular, maintained, concise.
+TRAP: Unbounded growth.
+
+=== D3-017
+objective: 3.1
+difficulty: easy
+type: single
+Q:
+Which statement about CLAUDE.md is correct?
+A) It's only read by humans || Claude reads it.
+B) It configures MCP servers || No.
+C) It's executed as a script || It's instructions/context.
+D*) Its contents are added to Claude's context as instructions and project knowledge || Memory.
+EXPLAIN: CLAUDE.md is persistent context for Claude Code.
+TRAP: Confusing memory with settings.

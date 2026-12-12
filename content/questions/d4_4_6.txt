@@ -1,0 +1,230 @@
+=== D4-086
+objective: 4.6
+difficulty: easy
+type: single
+Q:
+Why use an independent Claude instance to review generated code rather than asking the generator to review itself in the same conversation?
+A*) The generator's context biases it toward its own reasoning; a fresh instance evaluates the output without that anchoring || Independence reduces confirmation bias.
+B) Independent instances are always smarter || Same model.
+C) Self-review is impossible || It's possible, just weaker.
+D) It's cheaper || Usually not.
+EXPLAIN: Separate contexts catch more errors.
+TRAP: Same-context self-review.
+
+=== D4-087
+objective: 4.6
+difficulty: medium
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+A single-pass review of large PRs misses cross-file bugs. What architecture helps?
+A) A longer prompt || Same attention issue.
+B*) Per-file passes for local issues plus a separate integration pass focused on cross-file interactions || Multi-pass review.
+C) Skip large PRs || Unsafe.
+D) Review only changed lines || Misses context.
+EXPLAIN: Different passes target different error classes.
+TRAP: One-pass review for large changes.
+
+=== D4-088
+objective: 4.6
+difficulty: medium
+type: multi
+Q:
+Which TWO are valid multi-pass review strategies? (Choose 2.)
+A*) Specialised passes by concern (security, correctness, performance) || Focused criteria.
+B*) Independent parallel reviewers whose findings are merged and deduplicated || Diversity of perspective.
+C) Removing the diff from the reviewer's input || No basis.
+D) The same prompt run 10 times in one conversation || Correlated.
+E) Asking the generator "are you sure?" repeatedly || Same context.
+EXPLAIN: Specialisation and independence.
+TRAP: Correlated repeats.
+
+=== D4-089
+objective: 4.6
+difficulty: hard
+type: single
+Q:
+Three independent reviewers flag different issues on the same PR. How should findings be combined?
+A) Keep only issues all three agree on || Loses true positives found by one.
+B) Randomly pick one reviewer || Arbitrary.
+C) Keep the longest review || Arbitrary.
+D*) Merge and deduplicate; weight by severity and evidence, and optionally verify single-reviewer findings with a targeted check || Balanced aggregation.
+EXPLAIN: Aggregation should keep evidence-backed findings and reduce noise.
+TRAP: Unanimity filters that drop real issues.
+
+=== D4-090
+objective: 4.6
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+For high-stakes extraction, what does a "verification pass" do?
+A) Translates output || No.
+B) Re-extracts everything from scratch every time || Possible, but not the definition.
+C*) A separate step checks the extraction against the source document (and rules), flagging disagreements || Independent check.
+D) Formats the JSON || Not verification.
+EXPLAIN: Verification passes catch extraction errors.
+TRAP: Skipping verification for high-stakes data.
+
+=== D4-091
+objective: 4.6
+difficulty: hard
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+A team runs three review passes and posts all findings. Developers complain about repeated comments. Fix?
+A) Ask each pass to avoid repeating others || They can't see each other.
+B*) Add a consolidation step that deduplicates and merges overlapping findings before posting || Clean output.
+C) Remove two passes || Loses coverage.
+D) Post fewer findings randomly || Arbitrary.
+EXPLAIN: Consolidate multi-pass output.
+TRAP: Posting raw parallel outputs.
+
+=== D4-092
+objective: 4.6
+difficulty: easy
+type: single
+Q:
+What does "multi-instance" mean in review architectures?
+A) Multiple API keys || No.
+B) Multiple GPUs || No.
+C) Multiple users || No.
+D*) Separate model calls/sessions, each with its own context, performing generation or review || Independent contexts.
+EXPLAIN: Separate instances avoid shared bias.
+TRAP: Terminology confusion.
+
+=== D4-093
+objective: 4.6
+difficulty: medium
+type: multi
+scenario: Code Generation with Claude Code
+Q:
+Which TWO are reasonable ways to set up writer/reviewer roles in Claude Code? (Choose 2.)
+A) The writer reviews in the same message it writes || Same context.
+B) No review because tests exist || Tests don't catch everything.
+C) Reviewer with write access to silently fix issues || Blurs roles.
+D*) One session writes code; a separate session (or subagent) reviews it with fresh context || Independent review.
+E*) A reviewer subagent with read-only tools and explicit review criteria || Scoped reviewer.
+EXPLAIN: Separate contexts, clear roles.
+TRAP: Self-review.
+
+=== D4-094
+objective: 4.6
+difficulty: hard
+type: single
+Q:
+A multi-pass pipeline costs 3× a single pass. When is it justified?
+A) Only for short documents || Not the criterion.
+B*) When measured error reduction on important cases outweighs the cost (e.g. security, finance, compliance) || Measured trade-off.
+C) Always || Not always.
+D) Never || Sometimes needed.
+EXPLAIN: Decide by measured benefit and risk.
+TRAP: Cost-blind or quality-blind decisions.
+
+=== D4-095
+objective: 4.6
+difficulty: medium
+type: single
+Q:
+Which review prompt design reduces false positives in a second-pass verifier?
+A) "Find more issues" || Encourages noise.
+B) "Agree with the first reviewer" || Bias.
+C) "Be harsh" || Noise.
+D*) "For each finding, confirm it against the code; discard findings without concrete evidence, and explain" || Evidence-based filtering.
+EXPLAIN: Verifiers should check evidence.
+TRAP: Amplifying first-pass noise.
+
+=== D4-096
+objective: 4.6
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+A research report is reviewed by a separate "critic" agent. What should the critic receive?
+A) Only the final report || May be enough for style, not for fact-checking.
+B) The generator's full chain of reasoning || Re-introduces bias; not needed.
+C*) The report plus the sources/claims mapping so it can verify claims against evidence || Verification needs evidence.
+D) Nothing; it should search from scratch || Wasteful.
+EXPLAIN: Give reviewers what they need to verify, not the generator's bias.
+TRAP: Reviewing without evidence.
+
+=== D4-097
+objective: 4.6
+difficulty: easy
+type: single
+Q:
+What problem does a cross-file integration pass address?
+A) Formatting || Linters.
+B) Typos within a single function || Per-file pass.
+C*) Inconsistencies between files (API contract changes not updated in callers) || Cross-file issues.
+D) Commit message style || Not this.
+EXPLAIN: Per-file passes miss interactions.
+TRAP: Assuming per-file passes catch everything.
+
+=== D4-098
+objective: 4.6
+difficulty: hard
+type: multi
+scenario: Claude Code for Continuous Integration
+Q:
+A security-focused review pass flags many false positives. Which TWO changes help most? (Choose 2.)
+A*) Add a verification pass that checks each finding against the code and drops unsupported ones || Filtering.
+B) Ask for "only real vulnerabilities" || Vague.
+C*) Give explicit vulnerability criteria and require a data-flow/exploit explanation per finding || Evidence-based.
+D) Post findings as warnings to everyone || Noise.
+E) Remove the security pass || Loses coverage.
+EXPLAIN: Criteria plus verification.
+TRAP: Vague instructions.
+
+=== D4-099
+objective: 4.6
+difficulty: medium
+type: single
+Q:
+When reviewing AI-generated code, which input to the reviewer best avoids anchoring bias?
+A) The generator's explanation of why the code is correct || Anchors the reviewer.
+B) Nothing at all || Can't review.
+C) Only the commit message || Insufficient.
+D*) The code/diff, requirements and tests, without the generator's justification || Independent judgement.
+EXPLAIN: Reviewers judge against requirements, not the author's narrative.
+TRAP: Reviewing the author's argument instead of the code.
+
+=== D4-100
+objective: 4.6
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+Two independent extractions of the same invoice disagree on the due date. What should happen?
+A) Pick the first || Arbitrary.
+B*) Flag the field as uncertain and route it for review (or a targeted third check) || Disagreement signals uncertainty.
+C) Average the dates || Nonsense.
+D) Drop the field || Data loss.
+EXPLAIN: Disagreement between independent passes is a useful uncertainty signal.
+TRAP: Arbitrary tie-breaking.
+
+=== D4-101
+objective: 4.6
+difficulty: easy
+type: single
+Q:
+Which is the strongest reason to separate generation and review into different passes?
+A) Lower latency || Usually higher.
+B*) Each pass can focus on one goal with its own criteria and an unbiased context || Focus and independence.
+C) Shorter prompts || Minor.
+D) API requirements || No.
+EXPLAIN: Separation of concerns improves quality.
+TRAP: Combining roles.
+
+=== D4-102
+objective: 4.6
+difficulty: hard
+type: single
+Q:
+A pipeline uses a cheaper model for first-pass review and a stronger model to verify only flagged items. What's this design's main benefit?
+A) Removes the need for humans everywhere || Not necessarily.
+B) Guarantees no false negatives || No.
+C) Eliminates the need for criteria || No.
+D*) Cost-efficient: broad cheap screening plus focused, stronger verification of candidate issues || Tiered review.
+EXPLAIN: Tiered passes balance cost and precision; measure recall of the first pass.
+TRAP: Ignoring first-pass recall.

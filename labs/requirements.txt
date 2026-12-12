@@ -1,0 +1,6 @@
+# Lab dependencies (Python 3.11+; Python 3.13 recommended — lesson 22's helper uses PurePosixPath.full_match)
+anthropic>=2.0
+claude-agent-sdk>=0.2
+mcp>=2.0
+pydantic>=2.7
+pytest>=8

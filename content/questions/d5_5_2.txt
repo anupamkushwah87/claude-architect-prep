@@ -1,0 +1,191 @@
+=== D5-015
+objective: 5.2
+difficulty: easy
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+Which is a valid reason for an agent to escalate to a human?
+A) The agent made a typo || No.
+B) The customer used informal language || Not a reason.
+C) The conversation passed 5 messages || Arbitrary.
+D*) The request falls outside policy or the agent's authority (e.g. an exception refund) || Policy boundary.
+EXPLAIN: Escalate on policy gaps, explicit requests, and inability to make progress.
+TRAP: Arbitrary escalation triggers.
+
+=== D5-016
+objective: 5.2
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A team uses the model's sentiment score to decide escalation: angry customers go to humans. What's the main problem?
+A) Humans dislike angry customers || Irrelevant.
+B) Sentiment can't be measured || It can, roughly.
+C) It's too expensive || Not the main issue.
+D*) Sentiment doesn't reflect case complexity or policy needs; angry customers with simple issues get delayed while calm complex cases stay automated || Wrong proxy.
+EXPLAIN: Escalate on explicit criteria (policy, authority, request), not sentiment alone.
+TRAP: Proxy metrics for escalation.
+
+=== D5-017
+objective: 5.2
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A lookup returns three customers named "Maria Lopez". What should the agent do?
+A*) Ask for an additional identifier (email, order number) to disambiguate || Resolve ambiguity.
+B) Use the most recent || Still a guess.
+C) Escalate immediately || Premature; a question resolves it.
+D) Use the first || May act on the wrong account.
+EXPLAIN: Ask clarifying questions for resolvable ambiguity.
+TRAP: Heuristic selection.
+
+=== D5-018
+objective: 5.2
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+Model self-reported confidence is used to auto-escalate when below 0.7. Escalations are poorly targeted. Why?
+A*) Self-reported confidence is often poorly calibrated; escalation should use explicit criteria and calibrated signals measured against outcomes || Calibration matters.
+B) Confidence should be inverted || No.
+C) Threshold too high || Threshold isn't the core issue.
+D) The model can't output numbers || It can.
+EXPLAIN: Uncalibrated self-confidence is a weak escalation signal.
+TRAP: Trusting raw self-confidence.
+
+=== D5-019
+objective: 5.2
+difficulty: medium
+type: multi
+scenario: Customer Support Resolution Agent
+Q:
+Which TWO situations should trigger escalation? (Choose 2.)
+A) The customer asks a simple tracking question || Automatable.
+B) The customer says thanks || No.
+C) The agent has answered 3 questions || Arbitrary.
+D*) Policy doesn't cover the situation (e.g. competitor price-match not in policy) || Policy gap.
+E*) The customer explicitly asks for a human || Honour requests.
+EXPLAIN: Explicit requests and policy gaps.
+TRAP: Arbitrary triggers.
+
+=== D5-020
+objective: 5.2
+difficulty: easy
+type: single
+Q:
+When a user's request is ambiguous but clarifiable, what should the agent do first?
+A) Escalate immediately || Premature.
+B) Guess || Risky.
+C) Refuse || Unhelpful.
+D*) Ask a targeted clarifying question || Resolve ambiguity.
+EXPLAIN: Clarify before acting when possible.
+TRAP: Guessing.
+
+=== D5-021
+objective: 5.2
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A customer says "I want a refund AND to speak to a manager about your terrible service." The refund is within policy. What's the best behaviour?
+A) Ask the customer to calm down || Poor.
+B) Refuse the refund until the manager calls || Unhelpful.
+C*) Acknowledge both; honour the request for a human, handing off with the refund context (processing the in-policy refund if allowed by the workflow) || Respect request, preserve context.
+D) Process the refund and ignore the manager request || Ignores explicit request.
+EXPLAIN: Explicit human requests are honoured; context goes with the handoff.
+TRAP: Prioritising automation over explicit wishes.
+
+=== D5-022
+objective: 5.2
+difficulty: medium
+type: single
+Q:
+How can escalation criteria be made more consistent?
+A*) Explicit criteria plus few-shot examples of escalate/don't-escalate cases with reasoning || Clear and demonstrated.
+B) "Use good judgement" || Vague.
+C) Escalate everything || Defeats automation.
+D) Random sampling || Inconsistent.
+EXPLAIN: Criteria + examples.
+TRAP: Vague escalation policy.
+
+=== D5-023
+objective: 5.2
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+An agent repeatedly fails to resolve an issue after several attempts. What should happen?
+A) Restart the conversation || Loses context.
+B) Keep trying indefinitely || Frustrating.
+C*) Escalate with a summary of attempts, so a human can take over || No-progress trigger.
+D) End the chat || Poor.
+EXPLAIN: Lack of progress is an escalation trigger.
+TRAP: Endless loops.
+
+=== D5-024
+objective: 5.2
+difficulty: easy
+type: single
+Q:
+What should a tool do when a query matches multiple records?
+A) Return nothing || Misleading.
+B*) Return the candidates (with distinguishing fields) and indicate ambiguity || Lets the agent clarify.
+C) Return the first silently || Hides ambiguity.
+D) Return an error with no detail || Not actionable.
+EXPLAIN: Surface ambiguity.
+TRAP: Silent first-match.
+
+=== D5-025
+objective: 5.2
+difficulty: hard
+type: multi
+Q:
+Which TWO are better escalation signals than sentiment alone? (Choose 2.)
+A) The message is long || Weak proxy.
+B*) The action exceeds the agent's authorised limits || Authority boundary.
+C) The customer uses exclamation marks || Weak proxy.
+D) Time of day || Irrelevant.
+E*) Required information can't be verified with available tools || Missing verification.
+EXPLAIN: Policy and capability boundaries.
+TRAP: Surface cues.
+
+=== D5-026
+objective: 5.2
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A customer asks for a policy exception the agent can't grant. What's the best response?
+A*) Explain the policy, offer available alternatives, and escalate if the customer wants an exception reviewed || Transparent and helpful.
+B) Promise the exception will be approved || Overcommits.
+C) Ignore the request || Poor.
+D) Grant it anyway || Violates policy.
+EXPLAIN: Don't overpromise; route exceptions.
+TRAP: Making commitments outside authority.
+
+=== D5-027
+objective: 5.2
+difficulty: medium
+type: single
+Q:
+What's the risk of escalating too eagerly?
+A) Customers prefer bots always || Not the point.
+B*) Human queues overload, defeating the purpose of automation and slowing truly complex cases || Balance.
+C) None || There is.
+D) The model gets offended || No.
+EXPLAIN: Calibrate escalation to genuine need.
+TRAP: Treating escalation as free.
+
+=== D5-028
+objective: 5.2
+difficulty: easy
+type: single
+Q:
+Which piece of information should an escalation always include?
+A*) Why it's being escalated || Tells the human what decision is needed.
+B) The system prompt || No.
+C) Token counts || No.
+D) The model name || Not essential.
+EXPLAIN: Reason + facts + actions taken.
+TRAP: Context-free handoffs.

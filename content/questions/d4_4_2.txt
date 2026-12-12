@@ -1,0 +1,228 @@
+=== D4-018
+objective: 4.2
+difficulty: easy
+type: single
+Q:
+What is few-shot prompting?
+A) Limiting output to a few tokens || No.
+B*) Including several example inputs and desired outputs in the prompt to demonstrate the task || Learning from examples.
+C) Running a few retries || No.
+D) Using a few tools || No.
+EXPLAIN: Examples show format, tone and edge-case handling.
+TRAP: Confusing with retries.
+
+=== D4-019
+objective: 4.2
+difficulty: medium
+type: single
+Q:
+All your few-shot examples are short, positive product reviews. Outputs for long, negative reviews are poor. What's wrong?
+A) The examples are in tags || Tags are good.
+B) Few-shot doesn't work for reviews || It does.
+C*) The examples lack diversity, so the model over-fits to their pattern || Examples should cover the input space.
+D) Too many examples || Not the issue.
+EXPLAIN: Use diverse, representative examples including edge cases.
+TRAP: Homogeneous examples.
+
+=== D4-020
+objective: 4.2
+difficulty: medium
+type: multi
+Q:
+Which TWO are recommended practices for few-shot examples? (Choose 2.)
+A) Use one example repeated three times || No diversity.
+B) Make examples contradict the instructions || Confusing.
+C*) Wrap them in clear tags such as `<example>` || Separates examples from instructions.
+D*) Include edge cases and ambiguous inputs with the correct handling || Teaches boundaries.
+E) Use examples unrelated to the task || Noise.
+EXPLAIN: Tagged, diverse, relevant examples.
+TRAP: Repetitive examples.
+
+=== D4-021
+objective: 4.2
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+An agent escalates inconsistently: similar cases sometimes escalate, sometimes not. Criteria exist in the prompt. What's the most effective addition?
+A) Lower temperature || Not the main lever and may be unavailable.
+B*) Add few-shot examples of borderline cases with the correct decision and the reasoning || Demonstrates how criteria apply.
+C) Remove escalation || Loses safety.
+D) Repeat the criteria || Same ambiguity.
+EXPLAIN: Examples of judgement calls improve consistency.
+TRAP: More rules instead of demonstrations.
+
+=== D4-022
+objective: 4.2
+difficulty: medium
+type: single
+Q:
+Extraction outputs vary in how they represent missing values (null, "", "N/A"). What's the quickest consistency fix?
+A*) Show examples with missing values represented exactly as desired (and define it in the schema) || Demonstrate and specify.
+B) Use more creative prompts || Opposite.
+C) Ignore it || Inconsistent data.
+D) Post-process everything || Workaround.
+EXPLAIN: Examples and schemas make conventions explicit.
+TRAP: Leaving conventions implicit.
+
+=== D4-023
+objective: 4.2
+difficulty: easy
+type: single
+Q:
+How many few-shot examples are typically recommended as a starting point?
+A) 100+ || Excessive for most tasks.
+B) Exactly 1 always || Often insufficient.
+C*) Around 3–5 well-chosen, diverse examples || Common guidance.
+D) 0 || That's zero-shot.
+EXPLAIN: Quality and diversity matter more than count.
+TRAP: Too few or too many.
+
+=== D4-024
+objective: 4.2
+difficulty: hard
+type: single
+Q:
+Few-shot examples all list items in the same order, and outputs copy irrelevant phrasing from the examples. What's the fix?
+A*) Vary surface details across examples and state which aspects to imitate (format) versus not (content) || Prevents over-copying.
+B) Ask the model to be original || Vague.
+C) Add more identical examples || Worse.
+D) Remove examples entirely || Loses benefits.
+EXPLAIN: Models mimic examples closely; vary them deliberately.
+TRAP: Unintended pattern copying.
+
+=== D4-025
+objective: 4.2
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+An invoice extractor struggles with European number formats (1.234,56). What's the best few-shot strategy?
+A*) Include examples with European formats showing correct normalised values || Cover the variation.
+B) Tell the model "numbers vary" || Vague.
+C) Only US-format examples || Misses the case.
+D) Reject European invoices || Unacceptable.
+EXPLAIN: Examples covering formats teach normalisation.
+TRAP: Unrepresentative examples.
+
+=== D4-026
+objective: 4.2
+difficulty: medium
+type: multi
+Q:
+Which TWO are signs that few-shot examples would help? (Choose 2.)
+A) The model already meets quality targets || Not needed.
+B*) Output format varies between runs || Consistency issue.
+C) The task is a simple arithmetic lookup || Not needed.
+D) Outputs must be generated without any context || Unrelated.
+E*) The model misjudges subtle category boundaries described in prose || Demonstrations help.
+EXPLAIN: Inconsistency and boundary errors.
+TRAP: Adding examples where they aren't needed.
+
+=== D4-027
+objective: 4.2
+difficulty: easy
+type: single
+Q:
+Where should few-shot examples be placed for prompt caching efficiency?
+A) In a separate API call || No.
+B*) In the stable part of the prompt (e.g. system prompt) before variable content || Cacheable prefix.
+C) Randomly || Breaks caching.
+D) After the variable user input || Breaks caching of the static part.
+EXPLAIN: Stable content first, variable last.
+TRAP: Volatile content before static examples.
+
+=== D4-028
+objective: 4.2
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+Few-shot examples for refund decisions include reasoning steps. The model now writes long reasoning visible to customers. What's the best fix?
+A*) Separate internal reasoning from the customer-facing reply (e.g. structured fields), and show that structure in examples || Clear output separation.
+B) Tell customers to ignore it || Poor UX.
+C) Remove all reasoning from examples || May reduce quality.
+D) Truncate responses || Cuts important content.
+EXPLAIN: Structure outputs so reasoning isn't exposed.
+TRAP: Examples leaking unwanted output components.
+
+=== D4-029
+objective: 4.2
+difficulty: medium
+type: single
+Q:
+When should you prefer few-shot examples over a longer written specification?
+A) When the task is fully deterministic code || Use code.
+B) When no examples exist || Then write a spec.
+C) Never || Sometimes better.
+D*) When the format or style is hard to describe but easy to show || Show > tell.
+EXPLAIN: Examples convey tacit patterns efficiently.
+TRAP: Over-describing.
+
+=== D4-030
+objective: 4.2
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+Generated commit messages vary widely in style. What's the most effective fix?
+A*) Provide 3–4 examples of the team's preferred commit messages for different change types || Demonstrated style.
+B) "Write good commit messages" || Vague.
+C) Limit to 10 words || Arbitrary.
+D) Use a bigger model || Not targeted.
+EXPLAIN: Examples transfer style reliably.
+TRAP: Vague style instructions.
+
+=== D4-031
+objective: 4.2
+difficulty: hard
+type: multi
+Q:
+Which TWO are risks of poorly chosen few-shot examples? (Choose 2.)
+A) Examples always increase hallucination || Not inherently.
+B) Examples prevent tool use || No.
+C*) Errors in examples get reproduced in outputs || Garbage in.
+D*) The model over-generalises a pattern present in all examples || Spurious patterns.
+E) Examples disable structured outputs || No.
+EXPLAIN: Curate examples carefully.
+TRAP: Unreviewed examples.
+
+=== D4-032
+objective: 4.2
+difficulty: easy
+type: single
+Q:
+What is "zero-shot" prompting?
+A*) Asking for the task with instructions only, without examples || No examples.
+B) Zero tokens || No.
+C) Using no tools || No.
+D) Zero temperature || No.
+EXPLAIN: Few-shot adds examples to zero-shot instructions.
+TRAP: Terminology confusion.
+
+=== D4-033
+objective: 4.2
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+Extraction quality is good on common layouts but poor on rare ones. The examples come from the common layouts. Best fix?
+A*) Add examples of the rare layouts (or route rare layouts to a specialised prompt) || Coverage of edge cases.
+B) Reject rare layouts || Data loss.
+C) Add more common-layout examples || Doesn't cover rare ones.
+D) Increase effort only || Partial.
+EXPLAIN: Examples should represent the hard cases.
+TRAP: Easy-case examples.
+
+=== D4-034
+objective: 4.2
+difficulty: medium
+type: single
+Q:
+How can you ask Claude to help create few-shot examples?
+A) Copy examples from competitors || Not appropriate.
+B) It can't || It can.
+C*) Ask Claude to generate diverse candidate examples, then review and correct them before use || AI-assisted, human-reviewed.
+D) Use generated examples without review || Risky.
+EXPLAIN: Generated examples speed up creation but need review.
+TRAP: Unreviewed synthetic examples.

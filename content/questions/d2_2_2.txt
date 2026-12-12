@@ -1,0 +1,241 @@
+=== D2-019
+objective: 2.2
+difficulty: easy
+type: single
+Q:
+How should a client tool signal failure in its `tool_result`?
+A) Return HTTP 500 to the Messages API || Not how tool results work.
+B) Omit the tool_result || Breaks the protocol.
+C) Return an empty string || Looks like empty data.
+D*) Set `is_error: true` with a descriptive message || The documented error signal.
+EXPLAIN: `is_error` plus a clear message lets Claude respond appropriately.
+TRAP: Ambiguous empty results.
+
+=== D2-020
+objective: 2.2
+difficulty: medium
+type: single
+Q:
+How does an MCP server report a tool execution error so the model can see and handle it?
+A*) By returning a tool result with `isError: true` and content describing the error || Tool-level errors go in the result.
+B) By returning a JSON-RPC protocol error for every failure || Protocol errors are for protocol problems (e.g. unknown tool), not business failures the model should reason about.
+C) By logging to stderr only || The model never sees it.
+D) By crashing the server || Breaks the connection.
+EXPLAIN: Execution errors belong in the result (`isError`) so the LLM can react.
+TRAP: Using protocol-level errors for business failures.
+
+=== D2-021
+objective: 2.2
+difficulty: medium
+type: multi
+Q:
+Which THREE fields make a structured tool error most useful to the model? (Choose 3.)
+A*) Whether the operation is retryable || Avoids pointless retries.
+B) A random error ID only || Not actionable alone.
+C) A full stack trace with internal hostnames || Leaks internals; not useful.
+D*) A human-readable message with what to do next || Actionable.
+E*) An error category (e.g. validation, not_found, permission, transient) || Determines strategy.
+EXPLAIN: Category, retryability and guidance enable good recovery.
+TRAP: Raw stack traces as error content.
+
+=== D2-022
+objective: 2.2
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+`get_order` returns `[]` both when the order doesn't exist and when the database is down. What problem does this cause?
+A) Empty arrays are invalid JSON || They're valid.
+B*) The agent can't distinguish "no such order" (ask customer to re-check) from "system failure" (retry/escalate), so it may give wrong answers || Distinguish empty results from failures.
+C) The agent will always retry || Not necessarily.
+D) None || Ambiguous.
+EXPLAIN: Valid empty results and failures must be distinguishable.
+TRAP: Swallowing errors as empty results.
+
+=== D2-023
+objective: 2.2
+difficulty: hard
+type: single
+Q:
+A payment API returns a rate-limit error. What should the tool return to Claude?
+A) "Payment failed" || Implies a permanent failure.
+B) Nothing; retry forever inside the tool || Can hang.
+C) A success message to avoid confusing users || Dangerous.
+D*) An error marked transient/retryable with a suggested wait, so the agent can retry later or inform the user || Accurate category.
+EXPLAIN: Categorise transient errors as retryable; bound retries.
+TRAP: Collapsing all errors into one message.
+
+=== D2-024
+objective: 2.2
+difficulty: medium
+type: single
+Q:
+Which kind of error should generally NOT be retried with the same input?
+A) A temporary network failure || Transient.
+B) A rate limit || Transient.
+C*) A validation error (e.g. invalid date format) || Same input fails again; fix the input.
+D) A timeout || Often transient.
+EXPLAIN: Validation errors need corrected input; transient ones may be retried.
+TRAP: Retrying deterministic failures.
+
+=== D2-025
+objective: 2.2
+difficulty: medium
+type: single
+Q:
+A tool hits a permission error ("user lacks access to project X"). What's the best agent behaviour, enabled by a good error?
+A) Ignore and continue || Hides the issue.
+B) Retry several times || Won't change permissions.
+C*) Explain the permission issue and suggest the appropriate path (request access or escalate) || Non-retryable, actionable.
+D) Try another user's credentials || Never.
+EXPLAIN: Permission errors are non-retryable and need a business path.
+TRAP: Retrying permission errors.
+
+=== D2-026
+objective: 2.2
+difficulty: hard
+type: multi
+scenario: Multi-Agent Research System
+Q:
+A subagent's search tool times out. Which TWO responses are best practice? (Choose 2.)
+A) Return "no results found" || Misrepresents the failure.
+B) Invent plausible results || Fabrication.
+C*) If unrecoverable, the subagent returns a structured partial result noting the gap so the coordinator can decide || Propagate context.
+D) Fail the entire research job immediately || Overreaction.
+E*) The subagent retries with bounded attempts or an alternative source, and reports what it couldn't access || Local recovery with transparency.
+EXPLAIN: Recover locally when possible; otherwise propagate structured, honest partial results.
+TRAP: Masking failures as empty results.
+
+=== D2-027
+objective: 2.2
+difficulty: easy
+type: single
+Q:
+Why shouldn't tools return raw exception stack traces to the model?
+A*) They're noisy, may leak internal details, and rarely tell the model what to do next || Prefer structured, actionable messages.
+B) They cause refusals || Not the main reason.
+C) Stack traces are always too long for the API || Not always.
+D) The model can't read code || It can.
+EXPLAIN: Log details internally; return clear summaries to the model.
+TRAP: Leaking internals.
+
+=== D2-028
+objective: 2.2
+difficulty: medium
+type: single
+Q:
+A tool receives `date="next Friday"` but needs ISO 8601. What's the most helpful error?
+A) Crash the server || Bad.
+B*) "Invalid date 'next Friday': expected YYYY-MM-DD, e.g. 2026-12-18" || Tells the model how to fix it.
+C) "Error" || Not actionable.
+D) Silently guess a date || May be wrong.
+EXPLAIN: Validation errors should state the expected format.
+TRAP: Unhelpful generic errors.
+
+=== D2-029
+objective: 2.2
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+After adding detailed error categories, the agent tells customers technical messages like "TRANSIENT_UPSTREAM_503". What should change?
+A) Return errors only in uppercase || Cosmetic.
+B) Hide errors from the agent || Loses recovery.
+C*) Keep structured errors for the agent, and instruct it to translate them into customer-friendly language || Machine-readable for the agent, human-friendly for users.
+D) Remove error categories || Loses recovery logic.
+EXPLAIN: Separate the agent-facing error contract from user-facing wording.
+TRAP: Exposing internal codes to users.
+
+=== D2-030
+objective: 2.2
+difficulty: medium
+type: multi
+Q:
+Which TWO are differences between an MCP protocol error and a tool execution error? (Choose 2.)
+A) There is no difference || There is.
+B*) Protocol errors (e.g. unknown tool, malformed request) are JSON-RPC errors || Protocol layer.
+C) Execution errors terminate the MCP connection || No.
+D*) Execution errors are returned inside the tool result with `isError: true` so the model can react || Result layer.
+E) Protocol errors are always shown to the model as normal text || Typically handled by the client.
+EXPLAIN: Use the right layer for each kind of error.
+TRAP: Conflating the two.
+
+=== D2-031
+objective: 2.2
+difficulty: medium
+type: single
+Q:
+A tool partially succeeds: 8 of 10 records updated. What's the best result format?
+A) Retry until all 10 succeed || May be impossible.
+B*) A structured result listing succeeded and failed items with reasons || Accurate partial results.
+C) "Error" || Hides successes.
+D) "Success" || Hides failures.
+EXPLAIN: Partial outcomes must be reported precisely.
+TRAP: Binary success/failure for partial results.
+
+=== D2-032
+objective: 2.2
+difficulty: medium
+type: single
+Q:
+In the Python MCP SDK (mcp 2.x, `MCPServer`), a tool function raises `ToolError("validation: email must contain '@'")`. What does the client receive?
+A*) A tool result with `isError: true` whose text includes the message, so the model can act on it || ToolError messages are passed through.
+B) The server process exits || Not normally.
+C) An empty successful result || No.
+D) A JSON-RPC protocol error that closes the session || Execution errors are returned as results.
+EXPLAIN: Raise ToolError with actionable text. Other unexpected exceptions also become `isError` results, but with a generic message that hides internal details.
+TRAP: Raising arbitrary exceptions and expecting their messages to reach the model.
+
+=== D2-033
+objective: 2.2
+difficulty: hard
+type: single
+Q:
+A tool wraps a flaky API and already retries 3 times internally. It still fails. What should it return?
+A*) An error stating it's transient, that 3 retries were attempted, and suggesting a later retry or escalation || Accurate context avoids duplicate retries by the agent.
+B) "Not found" || Wrong category.
+C) A cached result from yesterday without saying so || Stale and misleading.
+D) Retry 30 more times || Unbounded.
+EXPLAIN: Tell the model what has been tried to avoid redundant retries.
+TRAP: Hiding retry history.
+
+=== D2-034
+objective: 2.2
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+An extraction tool's validator rejects an invoice because `total != sum(lines)`. What should go back to the model?
+A) Nothing; just retry || Same result likely.
+B) Accept the invoice anyway || Bad data.
+C) "Invalid" || Not actionable.
+D*) The specific failed check with the values (total 1,250 vs line sum 1,205) so the model can re-check the document || Precise feedback for retry.
+EXPLAIN: Specific feedback enables meaningful retries.
+TRAP: Generic retry without feedback.
+
+=== D2-035
+objective: 2.2
+difficulty: medium
+type: single
+Q:
+Which practice helps distinguish "the search found nothing" from "the search failed"?
+A) Return null for both || Ambiguous.
+B) Return a random sample || Fabrication.
+C) Always return an empty list || Ambiguous.
+D*) Return `{"results": [], "status": "ok"}` for no matches and an error result for failures || Explicit distinction.
+EXPLAIN: Success-with-no-data is different from failure.
+TRAP: Ambiguous empties.
+
+=== D2-036
+objective: 2.2
+difficulty: hard
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+The refund service returns "duplicate refund request" after a network retry. What's the most appropriate handling?
+A) Retry with a different amount || Dangerous.
+B*) Return a distinct error category (e.g. already_processed) with the original refund reference so the agent confirms the existing refund || Accurate semantics.
+C) Ignore it || Loses info.
+D) Treat as failure and tell the customer the refund failed || Probably already succeeded.
+EXPLAIN: Idempotency-related errors need specific handling.
+TRAP: Misclassifying duplicates as failures.

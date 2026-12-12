@@ -1,0 +1,16 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "result": "{\"findings\": [{\"file\": \"app/api/orders.py\", \"line\": 42, \"severity\": \"major\", \"message\": \"Order total is computed with float; use Decimal\", \"evidence\": \"total = sum(float(i.price) for i in items)\"}, {\"file\": \"app/api/orders.py\", \"line\": 57, \"severity\": \"critical\", \"message\": \"SQL query built with an f-string from request input (SQL injection)\", \"evidence\": \"db.execute(f\\\"SELECT * FROM orders WHERE customer = '{customer}'\\\")\", \"fix\": \"Use a parameterised query\"}, {\"file\": \"app/services/refunds.py\", \"line\": 18, \"severity\": \"major\", \"message\": \"New refund path has no test\", \"evidence\": \"def partial_refund(order, amount):\"}, {\"file\": \"app/services/refunds.py\", \"line\": 25, \"severity\": \"minor\", \"message\": \"Refund amount not checked to be positive\", \"evidence\": \"order.balance -= amount\"}, {\"file\": \"app/utils.py\", \"line\": 3, \"severity\": \"minor\", \"message\": \"Unused import os\", \"evidence\": \"import os, sys, json\"}]}",
+  "structured_output": {
+    "findings": [
+      {"file": "app/api/orders.py", "line": 42, "severity": "major", "message": "Order total is computed with float; use Decimal", "evidence": "total = sum(float(i.price) for i in items)"},
+      {"file": "app/api/orders.py", "line": 57, "severity": "critical", "message": "SQL query built with an f-string from request input (SQL injection)", "evidence": "db.execute(f\"SELECT * FROM orders WHERE customer = '{customer}'\")", "fix": "Use a parameterised query"},
+      {"file": "app/services/refunds.py", "line": 18, "severity": "major", "message": "New refund path has no test", "evidence": "def partial_refund(order, amount):"},
+      {"file": "app/services/refunds.py", "line": 25, "severity": "minor", "message": "Refund amount not checked to be positive", "evidence": "order.balance -= amount"},
+      {"file": "app/utils.py", "line": 3, "severity": "minor", "message": "Unused import os", "evidence": "import os, sys, json"}
+    ]
+  }
+}

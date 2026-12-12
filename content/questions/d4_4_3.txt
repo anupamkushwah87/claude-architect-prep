@@ -1,0 +1,229 @@
+=== D4-035
+objective: 4.3
+difficulty: easy
+type: single
+scenario: Structured Data Extraction
+Q:
+Which API feature guarantees that Claude's response is valid JSON matching a schema?
+A*) Structured outputs: `output_config.format` with a JSON schema (or `messages.parse()` with a model class) || Constrained decoding to the schema.
+B) Asking for JSON in the prompt || Not guaranteed.
+C) Setting max_tokens high || Unrelated.
+D) Prefilling `{` || Not supported on current models.
+EXPLAIN: Structured outputs constrain generation to the schema.
+TRAP: Prompt-only JSON.
+
+=== D4-036
+objective: 4.3
+difficulty: medium
+type: single
+Q:
+What does strict tool use (`strict: true`) guarantee?
+A) The tool always succeeds || Execution is separate.
+B*) The tool input Claude generates conforms to the tool's input schema || Schema-valid arguments.
+C) Claude always calls the tool || That's tool choice.
+D) The output is shorter || No.
+EXPLAIN: Strict tools validate inputs; use structured outputs for final responses.
+TRAP: Confusing input validation with forced calls.
+
+=== D4-037
+objective: 4.3
+difficulty: medium
+type: multi
+Q:
+Which TWO schema settings are required/recommended for strict structured outputs? (Choose 2.)
+A) Recursive `$ref` everywhere for flexibility || Limited support; keep simple.
+B) Leaving schemas untyped || Not allowed.
+C*) Listing fields in `required` (use nullable types for optional values) || Required for strict schemas.
+D) Omitting `type` fields || Not recommended.
+E*) `additionalProperties: false` on objects || Required for strict schemas.
+EXPLAIN: Strict mode needs closed, fully-specified objects.
+TRAP: Open schemas.
+
+=== D4-038
+objective: 4.3
+difficulty: hard
+type: single
+scenario: Structured Data Extraction
+Q:
+Structured outputs guarantee a valid JSON shape. Which problem can still occur?
+A) Extra unexpected fields || Prevented with additionalProperties false.
+B) Missing required fields || Prevented.
+C) Invalid JSON syntax || Prevented.
+D*) Semantically wrong values (e.g. a total that doesn't match the line items, or a hallucinated value) || Schema ≠ correctness.
+EXPLAIN: Validate business rules separately and retry with feedback.
+TRAP: Equating valid shape with correct data.
+
+=== D4-039
+objective: 4.3
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+A document may legitimately lack a PO number. How should the schema handle this to avoid fabricated values?
+A) Default it to "UNKNOWN" in the schema || Ambiguous sentinel.
+B) Make `po_number` a required non-null string || Forces invention.
+C*) Allow null (e.g. type `["string","null"]`) and instruct the model to use null when absent || Absent ≠ invented.
+D) Remove the field || Loses data when present.
+EXPLAIN: Required-but-nullable fields let the model represent absence honestly.
+TRAP: Required non-nullable fields that force hallucination.
+
+=== D4-040
+objective: 4.3
+difficulty: easy
+type: single
+Q:
+What does `client.messages.parse()` add in the Python SDK?
+A) Batches requests || No.
+B) Streaming only || No.
+C*) Converts a Pydantic model into an output schema and returns a validated, typed parsed result || Convenience + validation.
+D) Translates prompts || No.
+EXPLAIN: Access the result via `parsed_output`.
+TRAP: Hand-parsing when SDK helpers exist.
+
+=== D4-041
+objective: 4.3
+difficulty: medium
+type: single
+Q:
+When using a tool purely to get structured output (no real tool execution), what's the modern recommended approach on current models?
+A) Regex the text || Fragile.
+B) Force tool choice to that tool || Rejected on some current models.
+C) Use prefill || Not supported.
+D*) Use structured outputs (`output_config.format`) directly for the response || Designed for this.
+EXPLAIN: Structured outputs replace the "fake tool" pattern.
+TRAP: Legacy forced-tool extraction.
+
+=== D4-042
+objective: 4.3
+difficulty: hard
+type: multi
+scenario: Structured Data Extraction
+Q:
+Which TWO schema designs improve extraction accuracy? (Choose 2.)
+A*) Enums for categorical fields (e.g. currency codes, document types) || Constrains values.
+B) Dozens of deeply nested optional objects with no descriptions || Confusing.
+C) One `data` string field containing everything || Unstructured.
+D) Generic names like `field1` || Ambiguous.
+E*) Field descriptions explaining exactly what each field means || Disambiguates.
+EXPLAIN: Constrained, well-described fields.
+TRAP: Vague schemas.
+
+=== D4-043
+objective: 4.3
+difficulty: medium
+type: single
+Q:
+An extraction must classify a document into one of 8 types, but some documents don't fit. What schema design is best?
+A*) Enum including an `other` value (plus a free-text detail field) || Honest handling of unknowns.
+B) Enum of the 8 types only || Forces misclassification.
+C) Boolean per type || Clumsy.
+D) Free-text type || Inconsistent.
+EXPLAIN: Escape-hatch values prevent forced errors.
+TRAP: Closed enums without "other".
+
+=== D4-044
+objective: 4.3
+difficulty: easy
+type: single
+Q:
+What happens if Claude declines a structured-output request for safety reasons?
+A) The API retries automatically forever || No.
+B*) The response can have `stop_reason: "refusal"` and may not match the schema — check stop_reason before parsing || Handle refusals.
+C) The SDK raises a parse error silently || Check stop_reason.
+D) It returns schema-valid JSON anyway || A refusal can take precedence.
+EXPLAIN: Always check stop_reason before using output.
+TRAP: Parsing without checking refusals/truncation.
+
+=== D4-045
+objective: 4.3
+difficulty: medium
+type: single
+Q:
+A structured response was cut off because max_tokens was too low. How do you detect it?
+A*) `stop_reason == "max_tokens"` — treat output as incomplete and retry with a higher limit || Detect truncation.
+B) The JSON will always still be valid || Not guaranteed.
+C) The SDK pads missing fields || No.
+D) There's no way || There is.
+EXPLAIN: Check stop_reason.
+TRAP: Assuming completeness.
+
+=== D4-046
+objective: 4.3
+difficulty: hard
+type: single
+scenario: Structured Data Extraction
+Q:
+You need both extracted fields and a short justification per field for auditors. What's a good schema approach?
+A*) Include per-field objects with `value`, `evidence` (quote) and `confidence` || Traceable structured output.
+B) Skip justifications || Fails audit.
+C) Ask for justification in a comment inside JSON || Invalid JSON.
+D) Put justifications in a separate unstructured call || Disconnected.
+EXPLAIN: Schemas can carry provenance and confidence.
+TRAP: Separating evidence from values.
+
+=== D4-047
+objective: 4.3
+difficulty: medium
+type: multi
+Q:
+Which TWO statements about JSON-schema structured outputs are correct? (Choose 2.)
+A*) Schemas should be kept reasonably simple; some advanced JSON Schema features aren't supported || Limitations exist.
+B) Any schema feature is supported || Not all.
+C) Structured outputs make validation unnecessary || Semantic validation still needed.
+D) Structured outputs only work with tool calls || Also for responses.
+E*) The format is configured in `output_config` on the Messages API || Correct location.
+EXPLAIN: Configure in output_config; keep schemas supported and simple.
+TRAP: Skipping validation.
+
+=== D4-048
+objective: 4.3
+difficulty: easy
+type: single
+Q:
+Why prefer structured output over parsing free text with regex?
+A*) Free-text formats drift; schemas give a reliable contract for downstream code || Reliability.
+B) Regex can't read JSON || Irrelevant.
+C) Regex is illegal || No.
+D) Structured outputs are free || Still billed.
+EXPLAIN: Contracts beat parsing heuristics.
+TRAP: Fragile parsers.
+
+=== D4-049
+objective: 4.3
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A support router must output `{intent, priority, needs_human}` for downstream automation. Which implementation is most reliable on a current model?
+A) Use XML tags and regex || Fragile.
+B) Force a tool call || Rejected on some current models.
+C) Ask for JSON in prose and parse || Fragile.
+D*) Structured outputs with an enum-based schema for intent and priority and a boolean for needs_human || Guaranteed structure.
+EXPLAIN: Schemas make routing outputs dependable.
+TRAP: Prose-to-JSON parsing.
+
+=== D4-050
+objective: 4.3
+difficulty: hard
+type: single
+Q:
+A schema has 40 optional fields; outputs often leave relevant fields null even when the data is present. What's the best improvement?
+A*) Improve field descriptions, group related fields, add examples, and consider splitting extraction into focused passes || Clarity and focus.
+B) Remove descriptions || Worse.
+C) Ask for "all fields" || Vague.
+D) Make everything required non-null || Forces fabrication when absent.
+EXPLAIN: Large schemas need clear guidance and sometimes decomposition.
+TRAP: Over-constraining to fix recall.
+
+=== D4-051
+objective: 4.3
+difficulty: medium
+type: single
+Q:
+Which statement about strict tools and structured outputs together is correct?
+A) They can't be used together || They can.
+B*) Strict tools constrain tool inputs, while `output_config.format` constrains the final text response; both can be used in one application || Complementary.
+C) Strict tools replace output_config || Different scopes.
+D) Both require forced tool choice || No.
+EXPLAIN: Use each where it applies.
+TRAP: Thinking they're interchangeable.

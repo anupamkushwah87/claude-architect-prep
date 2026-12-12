@@ -1,0 +1,142 @@
+{
+  "exam": "Claude Certified Architect – Foundations (CCAR-F)",
+  "format": {
+    "questions": 60,
+    "minutes": 120,
+    "question_types": ["multiple choice", "multiple response"],
+    "scaled_pass_reference": 720,
+    "scaled_max": 1000,
+    "scenarios": [
+      "Customer Support Resolution Agent",
+      "Code Generation with Claude Code",
+      "Multi-Agent Research System",
+      "Developer Productivity with Claude",
+      "Claude Code for Continuous Integration",
+      "Structured Data Extraction"
+    ]
+  },
+  "last_reviewed": "2026-12-12",
+  "source_note": "Domains, weights and task statements follow the publicly described CCAR-F exam guide. The official Skilljar page (anthropic-partners.skilljar.com) was not reachable from the build environment on 2026-12-12, so task statement wording is paraphrased and MUST be checked against the latest official guide by an administrator (Admin → Objectives). Knowledge/skill bullets are instructor summaries, not official text.",
+  "domains": [
+    {
+      "id": 1, "name": "Agentic Architecture & Orchestration", "weight": 0.27,
+      "summary": "How agent loops work, how coordinators delegate to subagents, how to enforce workflow rules in code, and how to manage sessions.",
+      "objectives": [
+        {"id": "1.1", "title": "Design and implement agentic loops for autonomous task execution",
+         "knowledge": ["The loop continues while stop_reason is \"tool_use\" and ends on \"end_turn\"", "Tool results are appended to conversation history so the model can reason about them", "Model-driven tool selection versus pre-configured decision trees"],
+         "skills": ["Write a loop that checks stop_reason, executes tools and returns tool_result blocks", "Avoid anti-patterns: parsing assistant text to decide when to stop, iteration caps as the primary stop condition, treating any text block as completion"]},
+        {"id": "1.2", "title": "Orchestrate multi-agent systems with coordinator–subagent (hub-and-spoke) patterns",
+         "knowledge": ["The coordinator owns task decomposition, delegation, result aggregation and all inter-agent communication", "Subagents have isolated context and do not inherit the coordinator's conversation", "Risks of overly narrow decomposition by the coordinator"],
+         "skills": ["Route all communication through the coordinator for observability and error handling", "Have the coordinator evaluate synthesis output for gaps and re-delegate (iterative refinement)", "Choose which subagents to invoke based on the query instead of always running the full pipeline"]},
+        {"id": "1.3", "title": "Configure subagent invocation, context passing and spawning",
+         "knowledge": ["Subagents are spawned through the Task/Agent tool; the coordinator's allowed tools must include it", "Subagent context must be passed explicitly in its prompt", "Agent definitions: description, system prompt, tool restrictions", "Parallel spawning by emitting several Task calls in one response"],
+         "skills": ["Pass complete prior findings (with source metadata) into subagent prompts", "Use structured formats that separate content from metadata such as URLs, page numbers and dates", "Write goal-and-quality-criteria prompts rather than step-by-step scripts"]},
+        {"id": "1.4", "title": "Implement multi-step workflows with programmatic enforcement and handoff patterns",
+         "knowledge": ["Prompt instructions give probabilistic compliance; code-level gates give deterministic compliance", "When business rules (identity verification before refunds) must always hold, enforce them in code", "Structured handoff summaries for human agents"],
+         "skills": ["Implement prerequisite gates that block a tool until a required earlier step succeeded", "Decompose multi-concern requests and investigate in parallel before a unified resolution", "Compile handoffs with customer ID, root cause, actions taken and recommended next step"]},
+        {"id": "1.5", "title": "Apply Agent SDK hooks for tool-call interception and data normalisation",
+         "knowledge": ["PostToolUse hooks can transform tool results before the model sees them", "PreToolUse hooks can block or redirect tool calls that violate policy", "Hooks give deterministic guarantees that prompts cannot"],
+         "skills": ["Normalise heterogeneous data (Unix timestamps, ISO 8601, numeric status codes) in a PostToolUse hook", "Block refunds above a threshold and redirect to escalation with a PreToolUse hook"]},
+        {"id": "1.6", "title": "Design task decomposition strategies for complex workflows",
+         "knowledge": ["Fixed sequential pipelines (prompt chaining) versus dynamic, adaptive decomposition", "Attention dilution when one pass reviews too many files"],
+         "skills": ["Use prompt chaining for predictable multi-aspect work (per-file passes then a cross-file integration pass)", "Use adaptive investigation plans for open-ended tasks, mapping structure before prioritising"]},
+        {"id": "1.7", "title": "Manage session state, resumption and forking",
+         "knowledge": ["Named sessions can be resumed (--resume) to continue earlier work", "fork_session creates an independent branch from a shared baseline", "Resuming with stale tool results can mislead the model"],
+         "skills": ["Decide between resuming and starting fresh with a structured summary", "Tell a resumed session exactly which files changed", "Fork sessions to compare alternative approaches"]}
+      ]
+    },
+    {
+      "id": 2, "name": "Tool Design & MCP Integration", "weight": 0.18,
+      "summary": "Designing tools Claude chooses correctly, returning useful errors, scoping tools per agent, and integrating MCP servers.",
+      "objectives": [
+        {"id": "2.1", "title": "Design effective tool interfaces with clear descriptions and boundaries",
+         "knowledge": ["Tool descriptions are the main signal the model uses to pick a tool", "Minimal or overlapping descriptions cause misrouting", "Wording in system prompts can create unintended tool associations"],
+         "skills": ["Write descriptions with purpose, input formats, example queries, edge cases and when NOT to use the tool", "Rename or split overlapping/generic tools into purpose-specific ones with defined input/output contracts"]},
+        {"id": "2.2", "title": "Implement structured error responses for tools and MCP servers",
+         "knowledge": ["The isError flag on MCP tool results (is_error on Messages API tool_result blocks)", "Error categories: transient, validation, business-rule, permission", "Generic errors such as 'Operation failed' prevent good recovery decisions"],
+         "skills": ["Return errorCategory, isRetryable and a human-readable description", "Distinguish an access failure from a valid empty result", "Recover locally in subagents for transient errors; propagate only what cannot be resolved"]},
+        {"id": "2.3", "title": "Distribute tools across agents and configure tool choice",
+         "knowledge": ["Too many tools (e.g. 18 instead of 4–5) degrade selection reliability", "Agents with tools outside their role tend to misuse them", "tool_choice options: auto, any, forced tool, none (and current-model restrictions)"],
+         "skills": ["Give each subagent only the tools its role needs, plus narrowly scoped cross-role tools for frequent needs", "Replace generic tools with constrained alternatives (fetch_url → load_document with URL validation)", "Use tool_choice / strict schemas / structured outputs to guarantee structured results"]},
+        {"id": "2.4", "title": "Integrate MCP servers into Claude Code and agent workflows",
+         "knowledge": ["MCP hosts, clients and servers; tools, resources and prompts", "Project scope (.mcp.json, shared) versus user scope (personal)", "Environment-variable expansion keeps secrets out of version control", "All configured servers' tools are discovered at connection time and available together"],
+         "skills": ["Configure shared servers in .mcp.json with ${TOKEN} expansion", "Expose content catalogues as MCP resources so agents need fewer exploratory calls", "Prefer existing community servers for standard integrations; build custom servers for team-specific workflows"]},
+        {"id": "2.5", "title": "Select and apply built-in tools (Read, Write, Edit, Bash, Grep, Glob) effectively",
+         "knowledge": ["Grep searches file contents; Glob matches file paths by pattern", "Edit needs a unique anchor string; Read + Write is the fallback", "Incremental exploration beats reading everything up front"],
+         "skills": ["Start with Grep to find entry points, then Read to follow imports", "Trace function usage across wrapper modules", "Use Glob for patterns such as **/*.test.tsx"]}
+      ]
+    },
+    {
+      "id": 3, "name": "Claude Code Configuration & Workflows", "weight": 0.20,
+      "summary": "CLAUDE.md hierarchy, rules, commands and skills, plan mode, iterative refinement, and running Claude Code in CI/CD.",
+      "objectives": [
+        {"id": "3.1", "title": "Configure CLAUDE.md files with appropriate hierarchy, scoping and modular organisation",
+         "knowledge": ["User-level (~/.claude/CLAUDE.md), project-level (./CLAUDE.md or ./.claude/CLAUDE.md) and directory-level files", "User-level instructions are not shared through version control", "@path imports and .claude/rules/ keep instructions modular"],
+         "skills": ["Diagnose why a teammate does not receive an instruction (it lives in user scope)", "Split a large CLAUDE.md into topic files", "Use /memory to see which memory files are loaded"]},
+        {"id": "3.2", "title": "Create and configure custom slash commands and skills",
+         "knowledge": ["Project commands/skills in .claude/ are shared through git; ~/.claude/ versions are personal", "SKILL.md frontmatter: name, description, allowed-tools, argument-hint, context: fork", "Skills load on demand; CLAUDE.md is always loaded"],
+         "skills": ["Put a team-wide command in the project's .claude directory", "Use context: fork to isolate verbose skill output", "Restrict skill tools with allowed-tools"]},
+        {"id": "3.3", "title": "Apply path-specific rules for conditional convention loading",
+         "knowledge": [".claude/rules/*.md files with YAML frontmatter `paths:` globs load only when matching files are touched", "Glob rules beat directory CLAUDE.md files for conventions spread across the codebase"],
+         "skills": ["Write a rule with paths: [\"**/*.test.tsx\"]", "Choose between path rules and subdirectory CLAUDE.md files"]},
+        {"id": "3.4", "title": "Determine when to use plan mode versus direct execution",
+         "knowledge": ["Plan mode explores and proposes without editing", "Plan mode suits large, multi-file, architectural or ambiguous changes", "Direct execution suits small, well-specified changes", "Explore-type subagents keep verbose discovery out of the main context"],
+         "skills": ["Pick plan mode for a monolith-to-microservices change; direct execution for a one-file bug fix with a stack trace", "Plan first, then execute directly"]},
+        {"id": "3.5", "title": "Apply iterative refinement techniques for progressive improvement",
+         "knowledge": ["Concrete input/output examples beat prose descriptions", "Test-driven iteration gives an objective feedback signal", "The interview pattern surfaces requirements before coding"],
+         "skills": ["Share failing tests and iterate to green", "Fix interacting issues in one message; fix independent issues sequentially"]},
+        {"id": "3.6", "title": "Integrate Claude Code into CI/CD pipelines",
+         "knowledge": ["-p/--print runs non-interactively", "--output-format json and --json-schema give machine-parsable output", "CLAUDE.md supplies project context to CI runs", "An independent review instance catches more than self-review in the generating session"],
+         "skills": ["Run Claude Code in CI without hanging on interactive prompts", "Post structured findings as inline PR comments", "Pass prior review findings to avoid duplicate comments; pass existing tests to avoid duplicate test suggestions"]}
+      ]
+    },
+    {
+      "id": 4, "name": "Prompt Engineering & Structured Output", "weight": 0.20,
+      "summary": "Explicit criteria, few-shot examples, schema-guaranteed output, validation-retry loops, batch processing and multi-pass review.",
+      "objectives": [
+        {"id": "4.1", "title": "Design prompts with explicit criteria to improve precision and reduce false positives",
+         "knowledge": ["Explicit categorical criteria beat vague instructions such as 'be conservative'", "High false-positive categories erode developer trust in all categories"],
+         "skills": ["Specify what to report and what to skip", "Temporarily disable noisy categories while improving their prompts", "Define severity levels with concrete code examples"]},
+        {"id": "4.2", "title": "Apply few-shot prompting to improve output consistency and quality",
+         "knowledge": ["Few-shot examples are the most effective fix when instructions alone give inconsistent output", "Examples for ambiguous cases teach judgement and generalise to new patterns"],
+         "skills": ["Write 2–4 targeted examples showing reasoning for ambiguous cases", "Show the exact output format (location, issue, severity, fix)", "Use examples to reduce hallucination on varied document structures"]},
+        {"id": "4.3", "title": "Enforce structured output using tool use and JSON schemas",
+         "knowledge": ["Schema-constrained output (strict tools, output_config.format) removes JSON syntax errors but not semantic errors", "tool_choice auto may return text; any/forced guarantee a tool call on models that support them", "Nullable / optional fields stop the model from inventing values"],
+         "skills": ["Design schemas with required vs optional fields, enums with 'other' + detail, and 'unclear' values", "Choose the right mechanism for the model in use"]},
+        {"id": "4.4", "title": "Implement validation, retry and feedback loops for extraction quality",
+         "knowledge": ["Retrying with the specific validation error fixes format/structure problems", "Retries cannot fix information that is absent from the source", "Self-check fields (calculated vs stated totals, conflict flags)"],
+         "skills": ["Append the failed output and exact errors to the retry prompt", "Add detected_pattern fields to analyse dismissed findings"]},
+        {"id": "4.5", "title": "Design efficient batch processing strategies",
+         "knowledge": ["Message Batches API: ~50% cost, results within 24 hours, no latency guarantee", "Good for overnight/weekly jobs, bad for blocking workflows such as pre-merge checks", "custom_id correlates requests and results; a batch request cannot run a multi-turn tool loop"],
+         "skills": ["Pick synchronous vs batch per workflow", "Resubmit only failed custom_ids, with fixes (e.g. chunking oversized documents)", "Refine prompts on a sample before batch-processing large volumes"]},
+        {"id": "4.6", "title": "Design multi-instance and multi-pass review architectures",
+         "knowledge": ["A model reviewing its own output in the same session keeps its earlier reasoning and is less likely to question it", "Independent reviewer instances without the generator's context catch more"],
+         "skills": ["Split large reviews into per-file passes plus a cross-file integration pass", "Run a verification pass that reports confidence per finding"]}
+      ]
+    },
+    {
+      "id": 5, "name": "Context Management & Reliability", "weight": 0.15,
+      "summary": "Keeping critical facts through long sessions, escalation, error propagation, large-codebase exploration, human review and provenance.",
+      "objectives": [
+        {"id": "5.1", "title": "Manage conversation context to preserve critical information across long interactions",
+         "knowledge": ["Progressive summarisation loses exact numbers, dates and customer expectations", "The 'lost in the middle' effect", "Verbose tool output consumes context fast"],
+         "skills": ["Keep a persistent 'case facts' block outside summarised history", "Trim tool results to the relevant fields", "Put key findings first and use section headers in long inputs"]},
+        {"id": "5.2", "title": "Design effective escalation and ambiguity-resolution patterns",
+         "knowledge": ["Escalate on explicit request for a human, policy gaps/exceptions, or inability to progress", "Sentiment and model self-reported confidence are unreliable escalation triggers", "Ask for more identifiers when several records match"],
+         "skills": ["Honour an explicit request for a human immediately", "Write explicit escalation criteria with few-shot examples", "Acknowledge frustration but resolve when the issue is in scope and the customer has not asked for a human"]},
+        {"id": "5.3", "title": "Implement error propagation strategies across multi-agent systems",
+         "knowledge": ["Structured error context (failure type, attempted query, partial results, alternatives)", "Access failure versus valid empty result", "Silently suppressing errors or aborting the whole workflow are both anti-patterns"],
+         "skills": ["Return partial results with coverage annotations", "Let the coordinator decide recovery using structured error details"]},
+        {"id": "5.4", "title": "Manage context effectively in large codebase exploration",
+         "knowledge": ["Long sessions degrade: the model starts citing 'typical patterns' instead of specific classes", "Scratchpad files persist findings across context boundaries", "Subagents isolate verbose exploration"],
+         "skills": ["Delegate exploration to subagents and keep the coordinator high-level", "Summarise each phase before the next; use /compact", "Use state manifests for crash recovery"]},
+        {"id": "5.5", "title": "Design human review workflows and confidence calibration",
+         "knowledge": ["High aggregate accuracy can hide poor accuracy on certain document types or fields", "Field-level confidence must be calibrated against labelled data"],
+         "skills": ["Use stratified random sampling to measure error rates", "Route low-confidence or ambiguous extractions to humans", "Validate accuracy per type and field before reducing review"]},
+        {"id": "5.6", "title": "Preserve information provenance and handle uncertainty in multi-source synthesis",
+         "knowledge": ["Summaries lose claim-to-source mappings unless they are kept as structured data", "Conflicting sources should be annotated, not silently resolved", "Dates matter: an apparent conflict may be two different time periods"],
+         "skills": ["Require subagents to return claim, evidence, source URL/document, date", "Report conflicting values with attribution; separate well-established from contested findings", "Render each content type appropriately (tables for numbers, prose for narrative)"]}
+      ]
+    }
+  ]
+}

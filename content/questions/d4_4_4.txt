@@ -1,0 +1,231 @@
+=== D4-052
+objective: 4.4
+difficulty: easy
+type: single
+scenario: Structured Data Extraction
+Q:
+An extraction fails a business-rule check (line items don't sum to total). What's the best retry approach?
+A*) Retry with the specific validation error included so the model can re-examine the document || Feedback-driven retry.
+B) Accept the output || Bad data.
+C) Retry 20 times || Wasteful.
+D) Retry with the identical prompt || Likely same result.
+EXPLAIN: Retries should include feedback and be bounded.
+TRAP: Blind retries.
+
+=== D4-053
+objective: 4.4
+difficulty: medium
+type: single
+Q:
+When does retrying with feedback NOT help?
+A) When totals don't match due to a misread number || Can help.
+B*) When the required information isn't in the source document at all || The model can't find what's absent.
+C) When a field was misread || Can help.
+D) When the format was wrong || Can help.
+EXPLAIN: Distinguish fixable errors from missing information; route the latter to humans or mark as missing.
+TRAP: Retrying to "find" absent data (invites hallucination).
+
+=== D4-054
+objective: 4.4
+difficulty: medium
+type: multi
+scenario: Structured Data Extraction
+Q:
+Which TWO are good validation checks for invoice extraction? (Choose 2.)
+A*) Dates are valid and due date is not before the invoice date || Logical consistency.
+B) The output is longer than 100 characters || Meaningless.
+C) The supplier name contains a vowel || Meaningless.
+D*) Sum of line totals equals the invoice subtotal (within rounding) || Cross-field consistency.
+E) The model says it's confident || Self-report, not validation.
+EXPLAIN: Business-rule validation catches semantic errors.
+TRAP: Trusting self-reported confidence.
+
+=== D4-055
+objective: 4.4
+difficulty: hard
+type: single
+scenario: Structured Data Extraction
+Q:
+After 2 feedback retries, an invoice still fails validation. What should the pipeline do?
+A*) Stop retrying and route to human review with the extraction, the failed checks and the document || Bounded retries then escalation.
+B) Delete the invoice || Data loss.
+C) Retry indefinitely || Unbounded.
+D) Store it as valid || Corrupts data.
+EXPLAIN: Bounded retries + human fallback.
+TRAP: Infinite loops or silent acceptance.
+
+=== D4-056
+objective: 4.4
+difficulty: medium
+type: single
+Q:
+Which pattern helps the model avoid inventing values for fields not present in a document?
+A) Telling it to always fill every field || Forces invention.
+B) Making all fields required non-null || Forces invention.
+C*) Nullable fields plus an instruction to return null when absent, and validation that flags suspicious values || Honest absence.
+D) Higher temperature || Wrong lever.
+EXPLAIN: Allow and encourage null for absent data.
+TRAP: Schemas that require fabrication.
+
+=== D4-057
+objective: 4.4
+difficulty: easy
+type: single
+Q:
+What is a "feedback loop" in extraction pipelines?
+A) Users rating responses only || Partial.
+B) Audio feedback || No.
+C) Logging only || No correction.
+D*) Validating output, sending specific errors back to the model, and re-extracting || Iterative correction.
+EXPLAIN: Validate → feedback → retry (bounded).
+TRAP: Validation without correction.
+
+=== D4-058
+objective: 4.4
+difficulty: hard
+type: multi
+scenario: Structured Data Extraction
+Q:
+Which TWO improve the quality of a retry prompt? (Choose 2.)
+A) Remove the source document to save tokens || Can't re-check.
+B*) Ask the model to re-check the source for the specific fields involved || Focused re-examination.
+C) Ask for a completely different format || Unhelpful.
+D) Say only "try again" || No information.
+E*) Include the previous output and the exact failed checks with values || Context for correction.
+EXPLAIN: Specific, contextual feedback.
+TRAP: Uninformative retries.
+
+=== D4-059
+objective: 4.4
+difficulty: medium
+type: single
+Q:
+A tool rejects inputs that fail validation. Where should the error message go?
+A) Nowhere || No recovery.
+B*) Back to the model as an error tool_result explaining what was invalid and the expected format || Enables self-correction.
+C) To the end user directly || Not first.
+D) To a log file only || Model can't react.
+EXPLAIN: Validation errors are feedback.
+TRAP: Silent rejections.
+
+=== D4-060
+objective: 4.4
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+You track extraction errors and find 70% involve the `tax_rate` field. What's the best next step?
+A) Remove tax_rate || Data loss.
+B*) Improve that field's definition/examples (and add targeted validation), then re-measure || Targeted improvement.
+C) Retry more often || Treats symptom.
+D) Accept the error rate || Missed opportunity.
+EXPLAIN: Error analysis drives targeted fixes.
+TRAP: Uniform fixes for concentrated errors.
+
+=== D4-061
+objective: 4.4
+difficulty: easy
+type: single
+Q:
+Why should retries be bounded?
+A*) To control cost/latency and avoid endless loops when errors aren't fixable || Practical limits.
+B) Retries always succeed eventually || No.
+C) To save storage || Not the reason.
+D) The API forbids more than 3 || No such rule.
+EXPLAIN: Bound retries, then escalate.
+TRAP: Unbounded loops.
+
+=== D4-062
+objective: 4.4
+difficulty: hard
+type: single
+scenario: Structured Data Extraction
+Q:
+A validator detects that the extracted total (1,250.00) differs from the line-item sum (1,205.00). The document actually contains a misprinted total. What should the system do?
+A) Change the total to 1,205 silently || Hides a real discrepancy.
+B*) Flag the discrepancy (e.g. `conflict_detected`) with both values and route for human review || Preserve and surface the conflict.
+C) Retry until totals match || May force a fabricated "fix".
+D) Drop the line items || Data loss.
+EXPLAIN: Source conflicts should be surfaced, not "corrected" by the model.
+TRAP: Retrying until validation passes regardless of truth.
+
+=== D4-063
+objective: 4.4
+difficulty: medium
+type: multi
+Q:
+Which TWO metrics are most useful for monitoring an extraction pipeline with retries? (Choose 2.)
+A*) First-pass validation rate and post-retry validation rate || Shows retry effectiveness.
+B) Number of API keys || Irrelevant.
+C) Model's self-rated confidence average || Uncalibrated.
+D) Average prompt word count || Not an outcome metric.
+E*) Field-level error rates from sampled human review || Shows true accuracy.
+EXPLAIN: Outcome-based metrics.
+TRAP: Vanity metrics.
+
+=== D4-064
+objective: 4.4
+difficulty: medium
+type: single
+Q:
+How do Pydantic validation errors fit into a retry loop?
+A) They can't be used || They can.
+B*) Convert the validation error messages into feedback for a retry request || Precise feedback.
+C) Ignore them and save anyway || Bad data.
+D) Show raw tracebacks to users || Poor UX.
+EXPLAIN: Schema and business validators produce precise feedback.
+TRAP: Discarding validator output.
+
+=== D4-065
+objective: 4.4
+difficulty: hard
+type: single
+scenario: Structured Data Extraction
+Q:
+A self-check step asks the same model, in the same conversation, "is your extraction correct?" It almost always says yes. What's better?
+A) Trust the yes || Unreliable.
+B) Ask twice || Same bias.
+C) Ask for more confidence || Self-report.
+D*) Use deterministic validators for rules and, for judgement checks, an independent review instance without the original reasoning context || Independent verification.
+EXPLAIN: Self-review in the same context is biased.
+TRAP: Same-context self-verification.
+
+=== D4-066
+objective: 4.4
+difficulty: easy
+type: single
+Q:
+Which kind of error is best caught by code rather than by the model?
+A*) Arithmetic consistency (sums, totals) || Deterministic checks.
+B) Whether a story is creative || Judgement.
+C) Whether a paragraph is persuasive || Judgement.
+D) Tone of a summary || Judgement.
+EXPLAIN: Use code for deterministic rules.
+TRAP: Asking the model to verify arithmetic.
+
+=== D4-067
+objective: 4.4
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+An extraction pipeline sees format errors (dates as "12/03/24"). Which combination best fixes this?
+A) Accept any date string || Inconsistent.
+B*) Specify ISO format in the schema description and examples, validate format, and retry with feedback on violations || Specify + validate + feedback.
+C) Post-process guesses || Ambiguous dates.
+D) Remove dates || Data loss.
+EXPLAIN: Layered approach.
+TRAP: Guessing ambiguous dates in post-processing.
+
+=== D4-068
+objective: 4.4
+difficulty: medium
+type: single
+Q:
+What's the role of `detected_pattern`/`reason` fields in extraction output when a record is flagged?
+A) Decoration || Useful.
+B) They're required by the API || No.
+C) They enable caching || No.
+D*) They explain why the model flagged something, aiding human reviewers and error analysis || Traceability.
+EXPLAIN: Explanations make flagged records actionable.
+TRAP: Flags without reasons.

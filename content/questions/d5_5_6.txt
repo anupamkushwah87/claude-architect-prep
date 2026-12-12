@@ -1,0 +1,190 @@
+=== D5-071
+objective: 5.6
+difficulty: easy
+type: single
+scenario: Multi-Agent Research System
+Q:
+A final research report contains claims no one can trace to sources. What upstream change fixes this?
+A) Remove claims || Loses content.
+B) Use a bigger synthesis model || Can't recover lost mappings.
+C*) Require subagents to return structured claim–source mappings (claim, source, date, quote) and preserve them through synthesis || Provenance preserved end to end.
+D) Ask the synthesis agent to add citations at the end || It lacks source mappings.
+EXPLAIN: Provenance must be captured at the source and carried through.
+TRAP: Adding citations after provenance is lost.
+
+=== D5-072
+objective: 5.6
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+Two credible sources give different market sizes. What should the report do?
+A) Pick the larger || Arbitrary.
+B) Average them || Fabricates a number.
+C) Omit the figure || Loses information.
+D*) Present both values with sources and dates, and note the discrepancy and possible reasons || Transparent conflict handling.
+EXPLAIN: Surface conflicts with attribution.
+TRAP: Silent resolution.
+
+=== D5-073
+objective: 5.6
+difficulty: medium
+type: multi
+Q:
+Which TWO fields are most important to keep with each extracted claim? (Choose 2.)
+A*) Publication or data date || Explains temporal differences.
+B) Font used in source || Irrelevant.
+C) The subagent's internal reasoning || Not needed.
+D) Word count || Irrelevant.
+E*) Source (URL/document) || Traceability.
+EXPLAIN: Source + date are core provenance.
+TRAP: Dropping dates.
+
+=== D5-074
+objective: 5.6
+difficulty: hard
+type: single
+scenario: Multi-Agent Research System
+Q:
+One source says 18% (2024 data), another 22% (2025 H1 data). The report flags a "contradiction". What's the better treatment?
+A*) Show both with their periods and note the difference is likely temporal rather than a conflict || Temporal context.
+B) Use the older number || Arbitrary.
+C) Drop both || Loses data.
+D) Keep calling it a contradiction || Ignores time.
+EXPLAIN: Dates turn apparent conflicts into trends.
+TRAP: Ignoring temporal metadata.
+
+=== D5-075
+objective: 5.6
+difficulty: easy
+type: single
+Q:
+Why does each summarisation step risk losing provenance?
+A) It doesn't || It does.
+B*) Compression rewrites content and often drops who said what and when, unless mappings are kept structurally || Lossy steps.
+C) Summaries are always wrong || No.
+D) Summaries can't contain URLs || They can.
+EXPLAIN: Keep structured mappings alongside summaries.
+TRAP: Prose-only handoffs.
+
+=== D5-076
+objective: 5.6
+difficulty: medium
+type: single
+Q:
+How should different content types be rendered in a synthesis report?
+A) Everything as one paragraph || Hard to read.
+B*) Choose formats by content: tables for figures with sources, timelines for events, prose with citations for explanations || Fit format to content.
+C) Everything as JSON for humans || Poor readability.
+D) Everything as bullet points || Loses meaning.
+EXPLAIN: Appropriate rendering preserves meaning.
+TRAP: One-size-fits-all formatting.
+
+=== D5-077
+objective: 5.6
+difficulty: hard
+type: multi
+scenario: Multi-Agent Research System
+Q:
+Which TWO practices handle uncertainty honestly in synthesis? (Choose 2.)
+A) Remove uncertain claims without notice || Hides information.
+B) Invent sources for unsourced claims || Fabrication.
+C*) Label single-source or weak-source claims with lower confidence || Calibrated presentation.
+D) Present all claims with equal certainty || Misleading.
+E*) Separate sourced facts from the system's own inferences || Clear epistemic status.
+EXPLAIN: Distinguish confidence and inference.
+TRAP: Uniform certainty.
+
+=== D5-078
+objective: 5.6
+difficulty: medium
+type: single
+Q:
+What does the API's citations feature provide when enabled on supplied documents?
+A) Translations || No.
+B) Automatic fact-checking of the internet || No.
+C*) Responses that reference the specific passages of the provided documents supporting each claim || Grounded citations.
+D) Web search results || Different tool.
+EXPLAIN: Citations ground answers in provided documents.
+TRAP: Confusing with search.
+
+=== D5-079
+objective: 5.6
+difficulty: easy
+type: single
+Q:
+A claim in the final report has no source. What's the best handling?
+A) Bold it || Cosmetic.
+B) Keep it as fact || Unsupported.
+C) Attach any source || Fabrication.
+D*) Remove it or clearly label it as an inference/unverified || Honest status.
+EXPLAIN: Unsupported claims need labels or removal.
+TRAP: Unlabelled assertions.
+
+=== D5-080
+objective: 5.6
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+Where should conflict detection happen in a multi-agent research pipeline?
+A) Only in the end user's head || Too late.
+B) In each subagent independently || They can't see other agents' results.
+C) Nowhere || Conflicts would be hidden.
+D*) In synthesis, by grouping claims by topic and comparing values while keeping all sources || Systematic detection.
+EXPLAIN: Synthesis sees all claims together.
+TRAP: Expecting subagents to detect cross-source conflicts.
+
+=== D5-081
+objective: 5.6
+difficulty: hard
+type: single
+Q:
+A financial brief must be auditable. What output design best supports auditors?
+A) Screenshots of sources || Hard to search.
+B*) Narrative with inline citation markers plus a sources table (source, date, exact quote/figure) || Verifiable.
+C) A list of URLs at the end only || Hard to map claims.
+D) A polished narrative only || Untraceable.
+EXPLAIN: Claim-level traceability.
+TRAP: Bibliography-only citations.
+
+=== D5-082
+objective: 5.6
+difficulty: medium
+type: multi
+Q:
+Which TWO are signs that provenance is being lost in a pipeline? (Choose 2.)
+A) Conflicts are annotated || Good state.
+B*) The final report cannot attribute numbers to documents || End-state symptom.
+C) Sources table included || Good state.
+D*) Subagents return prose summaries without sources || Loss at handoff.
+E) Each claim has a URL and date || Good state.
+EXPLAIN: Detect provenance loss early.
+TRAP: Discovering it only at audit.
+
+=== D5-083
+objective: 5.6
+difficulty: easy
+type: single
+Q:
+What is "provenance" in multi-source synthesis?
+A) Prompt length || No.
+B*) The traceable origin of each piece of information (source, author, date) || Where it came from.
+C) Model version || Not primarily.
+D) Translation || No.
+EXPLAIN: Provenance enables trust and verification.
+TRAP: Vague definitions.
+
+=== D5-084
+objective: 5.6
+difficulty: hard
+type: single
+scenario: Multi-Agent Research System
+Q:
+A synthesis agent merges 40 findings and the coordinator wants a short executive summary. How do you keep provenance in a 200-word summary?
+A) Cite only one source for everything || Inaccurate.
+B*) Keep citation markers in the summary pointing to a full sources/claims appendix carried from synthesis || Summary + appendix.
+C) Remove all numbers || Loses value.
+D) You can't || You can.
+EXPLAIN: Short outputs can still reference detailed provenance.
+TRAP: Dropping provenance for brevity.

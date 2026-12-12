@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Architect Prep — CCAR-F in 14 days</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    <a href="#/" class="brand">Claude Architect Prep</a>
+    <div class="top-right" id="topRight"></div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Main">
+      <a href="#/dashboard" data-nav>Dashboard</a>
+      <a href="#/plan" data-nav>14-Day Plan</a>
+      <a href="#/domains" data-nav>Domains & Objectives</a>
+      <a href="#/labs" data-nav>Labs & Projects</a>
+      <a href="#/questions" data-nav>Question Bank</a>
+      <a href="#/exams" data-nav>Mock Exams</a>
+      <a href="#/flashcards" data-nav>Flashcards</a>
+      <a href="#/tutor" data-nav>AI Tutor</a>
+      <a href="#/revision" data-nav>Revision Center</a>
+      <a href="#/analytics" data-nav>Analytics</a>
+      <a href="#/settings" data-nav>Settings</a>
+      <a href="#/admin" data-nav id="adminLink" hidden>Admin</a>
+    </nav>
+    <main id="app" tabindex="-1"><p class="muted">Loading…</p></main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

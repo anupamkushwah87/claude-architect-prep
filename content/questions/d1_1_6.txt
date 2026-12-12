@@ -1,0 +1,243 @@
+=== D1-097
+objective: 1.6
+difficulty: easy
+type: single
+Q:
+What is "prompt chaining"?
+A) Sending the same prompt to several models || That's ensembling.
+B) Letting the model choose arbitrary tools || Agentic behaviour.
+C*) Splitting a task into fixed sequential steps where each step's output feeds the next || A predictable workflow.
+D) Repeating a prompt until it works || Retrying.
+EXPLAIN: Chains suit tasks with known steps; each step can be validated.
+TRAP: Confusing chains with agents.
+
+=== D1-098
+objective: 1.6
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A code review of a 40-file PR produces shallow, inconsistent feedback when done in one pass. What decomposition improves quality?
+A) Review only the largest file || Incomplete.
+B) Ask for a more detailed review in one prompt || Attention is still spread thin.
+C*) Review each file (or group) individually for local issues, then run a separate cross-file pass for integration issues || Per-file depth plus a global pass.
+D) Use a random sample of files || Incomplete.
+EXPLAIN: Splitting into focused passes avoids attention dilution.
+TRAP: Expecting one giant pass to be thorough.
+
+=== D1-099
+objective: 1.6
+difficulty: medium
+type: single
+Q:
+When is dynamic (adaptive) decomposition preferable to a fixed chain?
+A) When steps are identical for every input || Fixed is fine there.
+B) When outputs must be deterministic || Fixed chains are more predictable.
+C) When you need the lowest possible cost || Fixed chains are usually cheaper.
+D*) When the needed subtasks depend on what is discovered along the way (e.g. investigating an unfamiliar codebase) || The plan must adapt.
+EXPLAIN: Open-ended investigations need plans that evolve; predictable processes suit fixed chains.
+TRAP: Using dynamic agents for predictable work and vice versa.
+
+=== D1-100
+objective: 1.6
+difficulty: hard
+type: single
+scenario: Developer Productivity with Claude
+Q:
+"Add comprehensive tests to this legacy codebase" is given to an agent as one task. It writes tests for the first module and stops. What decomposition strategy is best?
+A) Ask it to "be comprehensive" || Vague.
+B) Write all tests in one response || Exceeds practical limits.
+C) Generate tests only for files starting with A–M || Arbitrary.
+D*) First map the codebase and prioritise areas (risk, coverage gaps), then create a plan of subtasks and work through them, adapting as it learns || Plan → prioritise → iterate.
+EXPLAIN: Open-ended tasks benefit from an exploration and planning phase before execution.
+TRAP: Treating large open-ended tasks as single steps.
+
+=== D1-101
+objective: 1.6
+difficulty: medium
+type: multi
+Q:
+Which TWO are advantages of decomposing a task into smaller steps? (Choose 2.)
+A) It always uses fewer tokens || Often uses more.
+B*) Each step can be validated before moving on || Early error detection.
+C) It removes the need for any validation || Validation still matters.
+D) It guarantees correctness || Nothing guarantees it.
+E*) Each step gets the model's full attention on a narrower problem || Higher quality.
+EXPLAIN: Decomposition trades some overhead for focus and checkpoints.
+TRAP: Assuming decomposition is free or guarantees correctness.
+
+=== D1-102
+objective: 1.6
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+A broad research question is decomposed into subtopics. What is the main risk to manage?
+A) Subagents disagreeing on formatting || Solved by schemas.
+B*) Coverage gaps or overlaps from a poor split || Decomposition quality determines coverage.
+C) Too few API keys || Irrelevant.
+D) Subtopics being too detailed || Less important.
+EXPLAIN: Check decompositions for completeness (does the union cover the question?) and overlap.
+TRAP: Assuming any split is fine.
+
+=== D1-103
+objective: 1.6
+difficulty: hard
+type: single
+Q:
+A document-processing task needs: classify document → route to type-specific extractor → validate → store. Which design fits best?
+A) Parallel agents all extracting every type || Wasteful.
+B*) A code-orchestrated workflow: a classification call, then routing to a specialised extraction prompt per type, then validation code || Routing workflow.
+C) Let the user choose the extractor || Pushes work to users.
+D) A single autonomous agent with all tools || Unnecessary unpredictability.
+EXPLAIN: Routing workflows handle type-specific steps with predictable control.
+TRAP: Using agents for well-defined routing.
+
+=== D1-104
+objective: 1.6
+difficulty: easy
+type: single
+Q:
+Which is a sign that a task should be split into multiple prompts?
+A) The task is short || No need.
+B) The task has one clear output || Probably a single call.
+C*) The prompt asks for several distinct, complex outputs and quality drops on some of them || Separate concerns.
+D) The model responds quickly || Irrelevant.
+EXPLAIN: When one prompt juggles many complex goals, split it.
+TRAP: Cramming everything into one prompt.
+
+=== D1-105
+objective: 1.6
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A large migration (rename an API across 300 files) is planned. Which decomposition is most practical with Claude Code?
+A) One message: "rename it everywhere" || Likely partial.
+B) Generate a new codebase || Unreasonable.
+C) Rename manually || Defeats the purpose.
+D*) Plan the change, then process files in batches (possibly in parallel sessions/subagents), verifying with tests after each batch || Batches with verification.
+EXPLAIN: Plan, batch and verify large mechanical changes.
+TRAP: Expecting a single pass to handle very large changes reliably.
+
+=== D1-106
+objective: 1.6
+difficulty: hard
+type: multi
+scenario: Code Generation with Claude Code
+Q:
+A multi-file review produces contradictory comments: file A's review says "use pattern X", file B's says "never use X". Which TWO changes help? (Choose 2.)
+A*) Add an integration pass that reconciles cross-file findings || Catches contradictions.
+B) Let reviewers vote randomly || Not a method.
+C) Delete contradictory comments automatically || Loses information.
+D*) Give every per-file pass the same explicit review criteria / conventions || Consistent criteria.
+E) Review all files in one pass to avoid inconsistency || Reintroduces attention dilution.
+EXPLAIN: Shared criteria plus a reconciliation pass.
+TRAP: Abandoning decomposition because of inconsistency.
+
+=== D1-107
+objective: 1.6
+difficulty: medium
+type: single
+Q:
+In a chained workflow, step 2 fails because step 1's output had an unexpected format. What is the best general practice?
+A) Remove step 1 || Loses function.
+B) Make step 2 more tolerant of anything || Hides problems.
+C) Retry step 2 indefinitely || Doesn't fix the input.
+D*) Validate each step's output against an expected schema (gate) before passing it on || Catch errors at the boundary.
+EXPLAIN: Gates between steps keep errors from propagating.
+TRAP: No validation between chained steps.
+
+=== D1-108
+objective: 1.6
+difficulty: easy
+type: single
+Q:
+Which pattern runs the same task several times independently and combines results, e.g. by voting?
+A) Prompt chaining || Sequential.
+B) Handoff || Transfers ownership.
+C) Routing || Chooses a path.
+D*) Parallelisation (sectioning or voting) || Independent runs combined.
+EXPLAIN: Voting increases confidence; sectioning splits independent parts.
+TRAP: Mixing up workflow pattern names.
+
+=== D1-109
+objective: 1.6
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+An engineer wants Claude to "fix the flaky tests". Which first step best decomposes this?
+A) Delete flaky tests || Removes coverage.
+B) Increase timeouts globally || Masks issues.
+C*) Identify which tests are flaky and why (run history, timing, shared state) before fixing each cause || Diagnose then fix.
+D) Immediately rewrite all tests || No diagnosis.
+EXPLAIN: Investigation subtasks come before changes in open-ended debugging.
+TRAP: Jumping to changes without diagnosis.
+
+=== D1-110
+objective: 1.6
+difficulty: hard
+type: single
+Q:
+A team built a five-step chain for support emails, but 30% of emails don't fit the chain (e.g. legal threats, partnerships). What change is best?
+A) Force all emails through the chain || Poor results.
+B) Ignore the 30% || Unacceptable.
+C) Add steps until all emails fit || Endless growth.
+D*) Add a routing/classification step that sends out-of-scope categories to other handlers (or humans) || Route by type.
+EXPLAIN: Routing handles heterogeneity before specialised chains.
+TRAP: One chain for every input type.
+
+=== D1-111
+objective: 1.6
+difficulty: medium
+type: multi
+Q:
+Which TWO are characteristics of a good decomposition? (Choose 2.)
+A) Subtasks overlap so nothing is missed || Overlap wastes work.
+B*) Subtasks have clear inputs, outputs and completion criteria || Well-defined boundaries.
+C) The plan never changes || Plans should adapt when needed.
+D*) Dependencies between subtasks are explicit, so independent ones can run in parallel || Enables scheduling.
+E) Every subtask is as small as possible regardless of overhead || Over-splitting adds cost and handoff loss.
+EXPLAIN: Clear contracts and explicit dependencies.
+TRAP: Over-decomposition.
+
+=== D1-112
+objective: 1.6
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+A coordinator splits "compare cloud providers" into "AWS", "Azure", "GCP" subagents. The final comparison is inconsistent because each used different criteria. What fix belongs in the decomposition?
+A*) Define shared comparison criteria and an output schema for all three subtasks || Comparable outputs.
+B) Add a fourth provider || Irrelevant.
+C) Use one subagent for all || Loses parallelism.
+D) Ask the synthesis agent to guess equivalences || Lossy.
+EXPLAIN: Parallel subtasks producing comparable outputs need shared criteria.
+TRAP: Parallel work without shared definitions.
+
+=== D1-113
+objective: 1.6
+difficulty: hard
+type: single
+Q:
+You must choose between a single long prompt and a 3-step chain for generating a technical report (outline → sections → edit). Measurements show the chain is 20% more expensive but reviewers rate it much higher and errors are caught at the outline stage. What is the architectural conclusion?
+A) Use the long prompt but at higher effort only || Not supported by the measurements.
+B*) The chain is justified: the quality gain and early error detection outweigh the cost for this use case || Trade-off decided by measurement.
+C) Use both and pick randomly || Inconsistent.
+D) Always choose the cheapest option || Ignores quality.
+EXPLAIN: Decomposition decisions should be based on measured quality, cost and risk.
+TRAP: Deciding by cost alone.
+
+=== D1-114
+objective: 1.6
+difficulty: easy
+type: single
+Q:
+In an "orchestrator–workers" pattern, who decides the subtasks?
+A*) The orchestrator LLM, dynamically based on the input || Dynamic decomposition.
+B) A random generator || No.
+C) The user, in advance || That's a fixed plan.
+D) The workers, independently || They execute.
+EXPLAIN: Orchestrator–workers suits tasks whose subtasks aren't known in advance.
+TRAP: Confusing it with fixed parallelisation.

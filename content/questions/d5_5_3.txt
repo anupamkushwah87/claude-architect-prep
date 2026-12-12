@@ -1,0 +1,190 @@
+=== D5-029
+objective: 5.3
+difficulty: easy
+type: single
+scenario: Multi-Agent Research System
+Q:
+A subagent's data source is unavailable. What should it return to the coordinator?
+A*) A structured error/partial result stating what failed, what was tried and what's missing || Honest propagation.
+B) Fabricated plausible data || Hallucination.
+C) "No relevant information found" || Misrepresents a failure as an empty result.
+D) Nothing; just stop || Coordinator can't react.
+EXPLAIN: Distinguish failure from absence; give context for decisions.
+TRAP: Masking failures.
+
+=== D5-030
+objective: 5.3
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+Who should decide whether a research report can proceed without one failed subtopic?
+A) The failed subagent || Lacks the full picture.
+B*) The coordinator, using the structured error to decide (retry, alternative source, or proceed with the gap disclosed) || Central decision.
+C) The end user always || Not necessarily.
+D) Nobody; silently proceed || Hides gaps.
+EXPLAIN: Errors propagate to the level that has the context to decide.
+TRAP: Local decisions without global context.
+
+=== D5-031
+objective: 5.3
+difficulty: medium
+type: multi
+Q:
+Which TWO are anti-patterns in multi-agent error handling? (Choose 2.)
+A) Annotating final output with coverage gaps || Good practice.
+B) Structured error context to the coordinator || Good practice.
+C*) Swallowing errors and returning empty results || Hides failures.
+D) Local retries for transient errors || Good practice.
+E*) Terminating the whole workflow on any single subagent error || Overreaction.
+EXPLAIN: Neither silence nor total failure.
+TRAP: Extremes.
+
+=== D5-032
+objective: 5.3
+difficulty: hard
+type: single
+scenario: Multi-Agent Research System
+Q:
+The final report states confidently that "no studies exist" on a subtopic, but the search subagent actually timed out. What's the root cause?
+A) Search tools never work || No.
+B) The synthesis agent hallucinated || It reported what it received.
+C*) The subagent returned an empty result instead of a failure, and the error context was lost upstream || Error masking.
+D) Not enough subagents || Unrelated.
+EXPLAIN: Propagate failures as failures.
+TRAP: Blaming the last agent.
+
+=== D5-033
+objective: 5.3
+difficulty: easy
+type: single
+Q:
+Which errors should a subagent typically handle locally?
+A) Policy decisions affecting the whole task || Coordinator.
+B) Whether to drop a subtopic from the final report || Coordinator.
+C) Business-critical approvals || Humans/coordinator.
+D*) Transient failures that a bounded retry can fix || Local recovery.
+EXPLAIN: Handle what you can locally; propagate the rest.
+TRAP: Escalating everything or nothing.
+
+=== D5-034
+objective: 5.3
+difficulty: medium
+type: single
+Q:
+What should a structured error from a subagent include?
+A) The full stack trace and secrets || Leaks.
+B) Only "error" || Not actionable.
+C*) Error type, what was attempted, partial results (if any), and suggested next steps || Actionable context.
+D) An apology || Not useful.
+EXPLAIN: Enough context for the coordinator to decide.
+TRAP: Uninformative errors.
+
+=== D5-035
+objective: 5.3
+difficulty: hard
+type: single
+scenario: Multi-Agent Research System
+Q:
+A report must be delivered even if some sources fail. How should the final output reflect failures?
+A) Delay delivery indefinitely || Violates requirement.
+B) Omit failed areas silently || Misleads readers.
+C) Fill gaps with general knowledge without labelling || Unverified content.
+D*) Include a coverage/limitations section listing what couldn't be researched and why || Transparent gaps.
+EXPLAIN: Partial results with disclosed gaps.
+TRAP: Silent omission.
+
+=== D5-036
+objective: 5.3
+difficulty: medium
+type: multi
+scenario: Customer Support Resolution Agent
+Q:
+A billing subagent fails while the support coordinator is mid-conversation. Which TWO behaviours are best? (Choose 2.)
+A) Retry forever while the customer waits || Unbounded.
+B*) Coordinator escalates or schedules follow-up with the error context attached || Continuity.
+C*) Coordinator tells the customer accurately what can't be done right now and what happens next || Honest communication.
+D) End the conversation abruptly || Poor.
+E) Pretend the billing action succeeded || Dishonest.
+EXPLAIN: Honest, contextual recovery.
+TRAP: Hiding failures from users.
+
+=== D5-037
+objective: 5.3
+difficulty: easy
+type: single
+Q:
+Why is "empty result" different from "error"?
+A*) Empty means the operation succeeded and found nothing; error means the operation didn't complete — downstream decisions differ || Semantics matter.
+B) It isn't || It is.
+C) Empty results cost more || No.
+D) Errors are always bigger || No.
+EXPLAIN: Preserve the distinction across agent boundaries.
+TRAP: Conflating them.
+
+=== D5-038
+objective: 5.3
+difficulty: medium
+type: single
+Q:
+In a pipeline of agents A → B → C, B receives invalid input from A. What's the best behaviour for B?
+A) Crash without explanation || No context.
+B*) Validate input, return a structured error naming the problem so the orchestrator can fix or rerun A || Fail fast with context.
+C) Silently fix the data by guessing || Hidden changes.
+D) Proceed and hope || Propagates bad data.
+EXPLAIN: Validate at boundaries.
+TRAP: Garbage-in-garbage-out.
+
+=== D5-039
+objective: 5.3
+difficulty: hard
+type: single
+Q:
+A coordinator retries a failed subagent three times with the identical delegation prompt; each fails with "query too broad". What's wrong?
+A) Not enough retries || Same input, same result.
+B) The model needs more effort || Unrelated.
+C*) The error indicates a fixable input problem; the coordinator should refine the delegation (narrow the query) rather than retry identically || Act on error type.
+D) The subagent is broken || It's reporting correctly.
+EXPLAIN: Use error categories to choose recovery strategies.
+TRAP: Identical retries for non-transient errors.
+
+=== D5-040
+objective: 5.3
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+Which practice helps debugging failures across many agents?
+A) Only logging final reports || Insufficient.
+B) Asking agents to remember errors || Unreliable.
+C*) Correlated logging/tracing of delegations, tool calls and errors with IDs || Observability.
+D) No logging to save cost || Blind.
+EXPLAIN: Trace across agents.
+TRAP: Unobservable systems.
+
+=== D5-041
+objective: 5.3
+difficulty: medium
+type: multi
+Q:
+Which TWO statements describe good error propagation? (Choose 2.)
+A) Errors are hidden to keep outputs clean || Dangerous.
+B) Errors are always converted to generic "failed" messages || Loses context.
+C*) Each layer handles what it can and passes the rest up with added context || Layered handling.
+D*) Errors carry enough context for the receiver to decide || Actionable.
+E) All errors go straight to end users || Not appropriate.
+EXPLAIN: Contextual, layered propagation.
+TRAP: Generic errors.
+
+=== D5-042
+objective: 5.3
+difficulty: easy
+type: single
+Q:
+What's a "partial result"?
+A) A truncated API response only || Broader.
+B*) Output covering what succeeded, with explicit notes on what failed or is missing || Useful despite failures.
+C) A random sample || No.
+D) An error code || No.
+EXPLAIN: Partial results let work continue transparently.
+TRAP: All-or-nothing outputs.

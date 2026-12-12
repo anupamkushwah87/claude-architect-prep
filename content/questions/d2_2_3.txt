@@ -1,0 +1,242 @@
+=== D2-037
+objective: 2.3
+difficulty: easy
+type: single
+Q:
+What does `tool_choice: {"type": "auto"}` mean?
+A*) Claude decides whether to call a tool and which one || Default behaviour with tools.
+B) Claude must call a specific tool || That's `tool`.
+C) Tools are disabled || That's `none`.
+D) Claude must call a tool || That's `any`.
+EXPLAIN: `auto` lets the model decide; `none` prevents tool use; `any`/`tool` force calls (not supported on every current model).
+TRAP: Mixing up the tool_choice modes.
+
+=== D2-038
+objective: 2.3
+difficulty: medium
+type: single
+Q:
+Why is distributing tools across specialised agents often better than giving one agent all tools?
+A) It always reduces latency || Not always.
+B) The API limits each agent to five tools || No such limit.
+C*) Smaller, relevant tool sets improve selection accuracy and apply least privilege || Focus and safety.
+D) Tools can't be shared between agents || They can.
+EXPLAIN: Each agent should have the tools its role requires.
+TRAP: "More tools = more capable".
+
+=== D2-039
+objective: 2.3
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+A synthesis subagent has web search tools and keeps doing new searches instead of synthesising. What's the best fix?
+A) Tell it "don't search" in the prompt || Advisory.
+B*) Remove search tools from the synthesis agent; give it only what synthesis needs (perhaps a narrow verify-fact tool) || Tool distribution matches role.
+C) Increase its max turns || More searching.
+D) Force tool_choice none on the coordinator || Wrong agent.
+EXPLAIN: Role-appropriate tool sets shape behaviour reliably.
+TRAP: Over-provisioned agents.
+
+=== D2-040
+objective: 2.3
+difficulty: hard
+type: single
+Q:
+You need guaranteed JSON output matching a schema from Claude Opus 5.5. A colleague suggests forcing a tool with `tool_choice: {"type": "tool"}`. What's the best response?
+A) Use prefill `{` || Not supported on current models.
+B) Agree; it's the only way || Not on this model.
+C) Ask nicely in the prompt and regex-parse || Not guaranteed.
+D*) Use structured outputs via `output_config.format` (JSON schema), because forced tool choice returns 400 on that model || Supported approach.
+EXPLAIN: For guaranteed structure on current top models use structured outputs (or auto + strict tools with instructions).
+TRAP: Applying older forced-tool patterns everywhere.
+
+=== D2-041
+objective: 2.3
+difficulty: medium
+type: multi
+Q:
+Which TWO are legitimate uses of `tool_choice: {"type": "none"}`? (Choose 2.)
+A) Increasing tool accuracy || Not its purpose.
+B) Disabling thinking || Unrelated.
+C*) Getting a plain-text final answer in a turn where tools are defined but shouldn't be used || Prevents tool calls.
+D) Forcing a specific tool || Opposite.
+E*) Keeping the same tools list (for cache stability) while temporarily disallowing calls || Tools stay defined.
+EXPLAIN: `none` keeps tools defined but prevents use.
+TRAP: Removing tools (which changes the cached prefix) when `none` would do.
+
+=== D2-042
+objective: 2.3
+difficulty: medium
+type: single
+scenario: Customer Support Resolution Agent
+Q:
+A support system has a triage agent, a billing agent and a shipping agent. Which tool distribution is best?
+A*) Triage: classification/routing tools; billing: billing tools; shipping: shipping tools; shared read-only lookup where needed || Role-scoped.
+B) Only triage gets tools || Specialists can't act.
+C) All agents get all tools || Confusion and risk.
+D) Random distribution || No.
+EXPLAIN: Scope tools to roles; share only what's needed.
+TRAP: Uniform tool sets.
+
+=== D2-043
+objective: 2.3
+difficulty: easy
+type: single
+Q:
+In the Agent SDK, which option restricts the tools an agent may use?
+A) `cwd` || Working directory.
+B*) `allowed_tools` / `disallowed_tools` (and `tools` on subagent definitions) || Tool restrictions.
+C) `model` || No.
+D) `max_turns` || Turn limit.
+EXPLAIN: Tool permissions are configured explicitly.
+TRAP: Assuming prompts control tool access.
+
+=== D2-044
+objective: 2.3
+difficulty: hard
+type: single
+Q:
+A coordinator should always delegate and never edit files itself, but it sometimes edits directly. Which configuration enforces this?
+A) Remove the implementer subagent || Opposite.
+B) Add "always delegate" to the coordinator prompt || Advisory.
+C) Give the coordinator a smaller model || Doesn't restrict.
+D*) Exclude Edit/Write (and Bash if needed) from the coordinator's allowed tools, keeping the Agent tool; give edit tools to the implementer subagent || Enforced division of labour.
+EXPLAIN: Tool distribution enforces roles.
+TRAP: Role descriptions without tool restrictions.
+
+=== D2-045
+objective: 2.3
+difficulty: medium
+type: single
+Q:
+On models where forced tool choice is supported, what's a downside of forcing a specific tool on every request in an agent loop?
+A) It doubles token costs always || Not inherent.
+B) None || There is a downside.
+C*) The model can never finish with a text answer or choose a better tool, so the loop can't end naturally || Forced calls remove choice.
+D) Tools can't return errors || They can.
+EXPLAIN: Forcing is for single-step structured extraction, not general agent loops.
+TRAP: Using forced tools in open-ended loops.
+
+=== D2-046
+objective: 2.3
+difficulty: medium
+type: multi
+scenario: Developer Productivity with Claude
+Q:
+A DevOps assistant has tools for reading logs, restarting services and changing DNS. Which TWO practices are wise? (Choose 2.)
+A) Hide tool descriptions to save tokens || Worse selection.
+B*) Describe clearly when mutating tools may be used and enforce approvals in code || Guidance plus enforcement.
+C) Give all agents DNS tools for flexibility || Risky.
+D) Let the model decide approvals itself || Not enforcement.
+E*) Give the investigation agent read-only tools; put mutating tools behind an approval step or a separate agent || Least privilege.
+EXPLAIN: Separate read and write capability; enforce approvals.
+TRAP: Uniform high privilege.
+
+=== D2-047
+objective: 2.3
+difficulty: easy
+type: single
+Q:
+Which is a sign that an agent has too many tools?
+A) It writes concise answers || Not a sign.
+B*) It frequently picks a similar-but-wrong tool || Selection confusion.
+C) It uses caching || Unrelated.
+D) It finishes quickly || Not a sign.
+EXPLAIN: Misselection between similar tools suggests consolidating, scoping or improving descriptions.
+TRAP: Blaming the model instead of the tool set.
+
+=== D2-048
+objective: 2.3
+difficulty: hard
+type: single
+scenario: Structured Data Extraction
+Q:
+An extraction pipeline uses Sonnet 5.5 with a single `record_invoice` tool and needs the model to always output the invoice data. What's the most robust approach?
+A) Prefill the assistant turn with JSON || Not supported.
+B) Ask for JSON and parse with regex || Fragile.
+C) `tool_choice: {"type": "tool", "name": "record_invoice"}` || Rejected with 400 on Sonnet 5.5.
+D*) Use `output_config.format` with the invoice JSON schema (structured outputs), or `auto` with a strict tool plus a clear instruction and validation || Supported and reliable.
+EXPLAIN: Structured outputs give schema-valid JSON on current models.
+TRAP: Copying forced-tool patterns from older tutorials.
+
+=== D2-049
+objective: 2.3
+difficulty: medium
+type: single
+Q:
+`disallowed_tools=["Bash"]` is set in the Agent SDK. What's the effect?
+A) Only `rm` is blocked || All Bash use is blocked.
+B) Bash is allowed but logged || No.
+C) Bash is only allowed in subagents || No.
+D*) The agent cannot use Bash even if other settings would allow it || Explicit deny.
+EXPLAIN: Deny lists remove capability; prefer specific rules if partial access is needed.
+TRAP: Thinking deny lists are partial.
+
+=== D2-050
+objective: 2.3
+difficulty: medium
+type: single
+scenario: Multi-Agent Research System
+Q:
+A fact-check step needs to verify only specific claims quickly. Which tool should the synthesis agent receive?
+A*) A narrow `verify_claim(claim, source_url)` tool || Scoped capability for the task.
+B) File write tools || Irrelevant.
+C) Full web search with crawling || Too broad.
+D) No tools ever || Might be too limited.
+EXPLAIN: Give narrowly scoped tools that fit the role.
+TRAP: All-or-nothing tool access.
+
+=== D2-051
+objective: 2.3
+difficulty: hard
+type: multi
+Q:
+Which TWO statements about `tool_choice` on current Claude models are correct? (Choose 2.)
+A) Forced tool choice works with thinking on every model || Not true.
+B*) Forced `any`/`tool` return a 400 on some current models (e.g. Opus 5.5, Sonnet 5.5) || Check model behaviour.
+C*) `auto` and `none` are broadly supported || Safe defaults.
+D) `tool_choice` controls which tools are defined || Tools are defined via `tools`.
+E) `none` deletes the tools from the cache || Tools remain in the prompt.
+EXPLAIN: Know which modes are supported per model.
+TRAP: Assuming uniform support.
+
+=== D2-052
+objective: 2.3
+difficulty: medium
+type: single
+Q:
+A product team wants one agent with 12 tools for a narrow internal workflow. Selection errors are rare and latency matters. What's the pragmatic decision?
+A) Remove half the tools randomly || Breaks features.
+B) Force tool choice on every turn || Not appropriate.
+C*) Keep one agent; improve descriptions where errors occur; revisit if the tool set grows || Simplicity first.
+D) Split into 12 agents || Over-engineering.
+EXPLAIN: Multi-agent distribution is a tool, not a default; keep it simple when it works.
+TRAP: Splitting agents without a measured problem.
+
+=== D2-053
+objective: 2.3
+difficulty: easy
+type: single
+Q:
+What does "least privilege" mean for agent tools?
+A) Give the cheapest model || No.
+B) Deny all tools by default forever || Too restrictive.
+C) Use as few prompts as possible || No.
+D*) Grant each agent only the tools and permissions required for its job || Minimise capability.
+EXPLAIN: Least privilege limits blast radius.
+TRAP: Convenience-driven over-permissioning.
+
+=== D2-054
+objective: 2.3
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A planning subagent should explore code but not change it; an implementer should change code. Which configuration fits?
+A) Implementer: Read only || Can't implement.
+B) Both get all tools || No separation.
+C*) Planner: Read, Grep, Glob; implementer: Read, Edit, Write, Bash (as needed) || Role-scoped.
+D) Planner: Write only || Can't explore.
+EXPLAIN: Scope tools by role.
+TRAP: Uniform tools.

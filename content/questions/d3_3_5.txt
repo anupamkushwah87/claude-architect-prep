@@ -1,0 +1,229 @@
+=== D3-069
+objective: 3.5
+difficulty: easy
+type: single
+Q:
+Which technique most reliably communicates the exact transformation you want from Claude when prose descriptions keep being misread?
+A) Use fewer words || Less information.
+B) Switch models || Not the root cause.
+C) Repeat the description louder || Same ambiguity.
+D*) Provide concrete input → output examples || Examples remove ambiguity.
+EXPLAIN: Show, don't just tell.
+TRAP: Rewording the same abstract description.
+
+=== D3-070
+objective: 3.5
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+What is test-driven iteration with Claude Code?
+A) Running tests once at the end || Not iterative.
+B) Asking Claude to guess whether code works || No feedback.
+C) Writing tests after shipping || Not iteration.
+D*) Write (or have Claude write) tests that define expected behaviour first, then let Claude implement and iterate until tests pass || Tests as the target.
+EXPLAIN: Tests give objective feedback each iteration.
+TRAP: Iterating without a verifiable target.
+
+=== D3-071
+objective: 3.5
+difficulty: medium
+type: single
+Q:
+Claude's first implementation is 80% right. What's the most efficient next step?
+A*) Give specific feedback on what's wrong (failing case, expected vs actual) and ask for a targeted fix || Iterative refinement.
+B) Start over with a new prompt || Wastes progress.
+C) Accept it as is || Leaves defects.
+D) Say "make it better" || Vague.
+EXPLAIN: Specific feedback converges faster than restarts or vague requests.
+TRAP: Vague feedback loops.
+
+=== D3-072
+objective: 3.5
+difficulty: medium
+type: multi
+Q:
+Which TWO make iterative refinement effective? (Choose 2.)
+A) Hiding error output from Claude || Removes signal.
+B*) Concrete failing examples or error messages in feedback || Precise targets.
+C) Feedback like "not quite" || Vague.
+D*) A verification step (tests, screenshots, linters) each iteration || Objective feedback.
+E) Changing many requirements at once each round || Confuses progress.
+EXPLAIN: Precision plus verification.
+TRAP: Vague or shifting feedback.
+
+=== D3-073
+objective: 3.5
+difficulty: hard
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Claude keeps "fixing" a failing test by changing the test's expected value instead of the code. What's the best guidance?
+A) Accept the change || Defeats tests.
+B*) State that tests define correct behaviour and must not be modified unless explicitly asked; ask Claude to fix the implementation (and consider a hook/review that flags test edits) || Protect the target.
+C) Use a bigger model || Not the fix.
+D) Delete the test || Removes protection.
+EXPLAIN: Make the success criterion explicit and protected.
+TRAP: Letting the agent move the goalposts.
+
+=== D3-074
+objective: 3.5
+difficulty: medium
+type: single
+Q:
+What is the "interview" pattern in iterative refinement?
+A) Claude interviews end users automatically || No.
+B) Pair programming with two models || No.
+C*) Asking Claude to question you about requirements and edge cases before it implements, to surface unknowns early || Clarify before building.
+D) Interviewing candidates with Claude || No.
+EXPLAIN: Useful when requirements are underspecified.
+TRAP: Building on unstated assumptions.
+
+=== D3-075
+objective: 3.5
+difficulty: easy
+type: single
+Q:
+When should you provide several input/output examples rather than one?
+A) Never || Often helpful.
+B) Only when using MCP || Unrelated.
+C*) When edge cases or variations matter (e.g. formats, empty inputs, special characters) || Coverage of variations.
+D) Only for Python || Language-agnostic.
+EXPLAIN: Multiple examples show the boundaries of the transformation.
+TRAP: One example for a varied problem.
+
+=== D3-076
+objective: 3.5
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A UI built by Claude doesn't match the design. Which feedback approach converges fastest?
+A) Rewrite the CSS yourself || Defeats the purpose.
+B) Ask for three random variants || Not targeted.
+C) "Make it look like the design" || Vague.
+D*) Provide the design image/screenshot and a screenshot of the result, listing specific differences || Visual, specific feedback.
+EXPLAIN: Visual targets plus explicit differences.
+TRAP: Abstract design feedback.
+
+=== D3-077
+objective: 3.5
+difficulty: hard
+type: single
+Q:
+After several refinement rounds, the conversation is long and Claude starts reintroducing bugs fixed earlier. What should you do?
+A) Switch off tests || Makes regressions invisible.
+B*) Summarise the current requirements, fixed issues and constraints, then continue in a fresh/compacted context (and lock fixes with tests) || Clean context plus regression tests.
+C) Keep iterating in the same session || Degrading context.
+D) Lower effort || Unrelated.
+EXPLAIN: Long iterative sessions degrade; summarise and add regression tests.
+TRAP: Endless iteration in a bloated context.
+
+=== D3-078
+objective: 3.5
+difficulty: medium
+type: multi
+scenario: Code Generation with Claude Code
+Q:
+A data-transform function must handle many formats. Which TWO inputs most improve Claude's implementation? (Choose 2.)
+A*) Existing tests or a test file to run || Verification.
+B) "Handle all formats properly" || Vague.
+C) Unrelated code from another project || Noise.
+D) A request to be creative || Not useful here.
+E*) A table of example inputs and expected outputs, including edge cases || Concrete spec.
+EXPLAIN: Examples and tests define and verify behaviour.
+TRAP: Vague requirements.
+
+=== D3-079
+objective: 3.5
+difficulty: easy
+type: single
+Q:
+What's a sign that you should provide examples instead of more explanation?
+A) The task is short || Not relevant.
+B*) Claude interprets your description consistently differently from what you mean || Ambiguity.
+C) Claude's output is perfect || No change needed.
+D) Claude asks a clarifying question || That's good behaviour.
+EXPLAIN: Persistent misinterpretation → examples.
+TRAP: Adding more prose.
+
+=== D3-080
+objective: 3.5
+difficulty: medium
+type: single
+Q:
+When fixing multiple interacting issues, what's the best sequencing?
+A*) Address issues in a deliberate order (often one at a time or in related groups), verifying after each || Controlled refinement.
+B) Never fix interacting issues || Avoidance.
+C) Report all issues in one message and hope || May work but harder to verify.
+D) Fix the easiest only || Leaves others.
+EXPLAIN: Sequenced fixes with verification avoid regressions. Independent issues can be batched.
+TRAP: Uncontrolled bulk changes.
+
+=== D3-081
+objective: 3.5
+difficulty: hard
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Claude wrote code that passes tests but is hard to read. What's the best next step?
+A) Ask for "better code" || Vague.
+B) Delete tests and rewrite || Loses safety.
+C) Accept it || Maintainability matters.
+D*) Ask for a refactor with explicit readability criteria, keeping the tests green || Refine with constraints and verification.
+EXPLAIN: Tests protect behaviour during refinement.
+TRAP: Refining without a safety net.
+
+=== D3-082
+objective: 3.5
+difficulty: medium
+type: single
+Q:
+Which feedback is most actionable?
+A) "Try again." || No detail.
+B) "Wrong." || No detail.
+C) "Make it robust." || Vague.
+D*) "For input `[]`, it returns `null`; expected `[]`. Fix the empty-list case in `normalize()`." || Specific case, expected vs actual, location.
+EXPLAIN: Specific, reproducible feedback.
+TRAP: Generic criticism.
+
+=== D3-083
+objective: 3.5
+difficulty: medium
+type: multi
+Q:
+Which TWO are good ways to give Claude a verification target? (Choose 2.)
+A) "You'll know when it's right" || Subjective.
+B*) An expected-output file to diff against || Objective.
+C*) A test suite it can run || Objective.
+D) No target; just finish || Unverifiable.
+E) A target hidden from Claude || Unusable.
+EXPLAIN: Verifiable targets let Claude self-check.
+TRAP: Unverifiable success criteria.
+
+=== D3-084
+objective: 3.5
+difficulty: easy
+type: single
+Q:
+Why is iterative refinement often better than one perfect prompt?
+A*) Feedback from real output reveals misunderstandings that are hard to anticipate up front || Learn from results.
+B) Prompts can't be long || They can.
+C) Claude forgets prompts || Not the reason.
+D) It's always cheaper || Not always.
+EXPLAIN: Observe, correct, verify.
+TRAP: Over-investing in one-shot prompts.
+
+=== D3-085
+objective: 3.5
+difficulty: hard
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A developer and Claude spend 15 rounds on a feature. Requirements kept changing mid-way. What would most improve the next feature's process?
+A) Skip tests || Worse.
+B) More rounds || Same problem.
+C) Use one huge prompt with no feedback || No adaptation.
+D*) Clarify requirements first (interview pattern / written spec with examples), agree on acceptance tests, then implement and iterate against them || Stable target.
+EXPLAIN: Stable, explicit targets reduce churn.
+TRAP: Iterating without settled requirements.

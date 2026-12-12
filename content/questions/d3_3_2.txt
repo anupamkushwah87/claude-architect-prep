@@ -1,0 +1,227 @@
+=== D3-018
+objective: 3.2
+difficulty: easy
+type: single
+Q:
+Where are project-level skills defined in Claude Code?
+A) `package.json` || Node config.
+B*) `.claude/skills/<skill-name>/SKILL.md` || Project skills directory.
+C) `.mcp.json` || MCP.
+D) `CLAUDE.md` || Memory.
+EXPLAIN: Each skill is a folder with a SKILL.md (frontmatter + instructions) and optional supporting files.
+TRAP: Defining skills in memory files.
+
+=== D3-019
+objective: 3.2
+difficulty: medium
+type: single
+Q:
+What determines when Claude automatically uses a skill?
+A) The file size || No.
+B*) The skill's `description` in its frontmatter, which Claude uses to decide relevance || Description-driven invocation.
+C) The folder name only || Description matters most.
+D) Alphabetical order || No.
+EXPLAIN: Write descriptions stating what the skill does and when to use it.
+TRAP: Vague descriptions that never trigger.
+
+=== D3-020
+objective: 3.2
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A team runs the same 8-step release checklist weekly. What's the best way to package it for Claude Code?
+A*) Create a skill/command (e.g. `/release`) containing the steps, committed to the repo || Reusable, shared workflow.
+B) Write a hook for each step || Hooks are for lifecycle events, not workflows.
+C) Put it in user memory || Not shared.
+D) Paste it into chat every week || Repetitive.
+EXPLAIN: Skills/commands package repeatable workflows.
+TRAP: Copy-paste workflows.
+
+=== D3-021
+objective: 3.2
+difficulty: hard
+type: single
+Q:
+A skill should only run when a user explicitly invokes it (it deploys to staging), never automatically. Which frontmatter setting fits?
+A*) `disable-model-invocation: true` || Prevents Claude from invoking it automatically.
+B) `context: fork` || Runs in a forked context; doesn't prevent auto-use.
+C) `allowed-tools: none` || Restricts tools, not invocation.
+D) `description: ""` || Hacky and unreliable.
+EXPLAIN: Side-effecting skills can be user-invocation-only.
+TRAP: Using unrelated fields to control invocation.
+
+=== D3-022
+objective: 3.2
+difficulty: medium
+type: single
+Q:
+How do arguments reach a custom slash command/skill?
+A) They can't || They can.
+B) Through CLAUDE.md || No.
+C*) Through placeholders such as `$ARGUMENTS` (or positional ones) in the command/skill content || Argument substitution.
+D) Through environment variables only || Not the standard mechanism.
+EXPLAIN: `/fix-issue 123` passes "123" into the template.
+TRAP: Hard-coding values.
+
+=== D3-023
+objective: 3.2
+difficulty: hard
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A codebase-analysis skill produces lots of exploratory output that clutters the main conversation. Which option helps?
+A) Disable Bash || Unrelated.
+B*) Run the skill in a forked context (e.g. `context: fork`) so exploration happens in an isolated subagent and only results return || Context isolation.
+C) Remove the skill || Loses value.
+D) Make the skill shorter || Doesn't isolate output.
+EXPLAIN: Forked execution keeps verbose work out of the main context.
+TRAP: Letting heavy skills pollute the session.
+
+=== D3-024
+objective: 3.2
+difficulty: medium
+type: multi
+Q:
+Which TWO are valid ways to limit what a skill can do? (Choose 2.)
+A) Writing "be careful" in the description || Advisory.
+B*) `allowed-tools` in the skill's frontmatter || Restricts tools while active.
+C*) Keeping side-effecting steps behind explicit user invocation || Control over when it runs.
+D) Naming the skill in capital letters || Cosmetic.
+E) Placing it in `~/Downloads` || Not loaded.
+EXPLAIN: Tool restrictions and invocation control.
+TRAP: Relying on wording.
+
+=== D3-025
+objective: 3.2
+difficulty: easy
+type: single
+Q:
+Where do personal skills available across all projects live?
+A) `.mcp.json` || No.
+B) `.claude/skills/` in each repo || Project scope.
+C) `/etc/claude/` || Not standard for user skills.
+D*) `~/.claude/skills/` || User scope.
+EXPLAIN: User scope for personal skills; project scope for team skills.
+TRAP: Scope confusion.
+
+=== D3-026
+objective: 3.2
+difficulty: medium
+type: single
+Q:
+How do skills help manage context compared with putting everything in CLAUDE.md?
+A) They don't || They do.
+B) Skills compress CLAUDE.md || No.
+C) Skills are loaded into every message in full || No.
+D*) Only the skill's short description is loaded up front; full instructions load when the skill is used (progressive disclosure) || Efficient context use.
+EXPLAIN: Move rarely needed detailed procedures from CLAUDE.md into skills.
+TRAP: Bloated always-loaded memory.
+
+=== D3-027
+objective: 3.2
+difficulty: hard
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A skill for generating API clients needs a large reference document and a script. How should it be structured?
+A) Paste everything into SKILL.md || Large and always loaded when used.
+B) Host the doc on a website only || Not available offline.
+C) Put the script in CLAUDE.md || Wrong place.
+D*) Keep SKILL.md concise and reference supporting files (docs, scripts) in the skill folder that Claude reads/runs when needed || Progressive disclosure within the skill.
+EXPLAIN: Skills can bundle resources loaded on demand.
+TRAP: Monolithic SKILL.md.
+
+=== D3-028
+objective: 3.2
+difficulty: medium
+type: single
+Q:
+What's the difference between a skill and CLAUDE.md content?
+A*) CLAUDE.md is always-loaded project context; a skill is an on-demand capability/workflow invoked when relevant or by command || Always vs on-demand.
+B) No difference || Different loading and purpose.
+C) CLAUDE.md can take arguments || No.
+D) Skills are only for MCP || No.
+EXPLAIN: Persistent facts → memory; procedures → skills.
+TRAP: Putting procedures in memory.
+
+=== D3-029
+objective: 3.2
+difficulty: medium
+type: multi
+scenario: Code Generation with Claude Code
+Q:
+Which TWO are good candidates for project skills/commands? (Choose 2.)
+A) "The database is PostgreSQL 16" || A fact for CLAUDE.md.
+B*) "Review a PR against our checklist" || Repeatable workflow.
+C) "My preferred tone is casual" || User preference.
+D*) "Create a new API endpoint following our template" || Repeatable workflow.
+E) "Never commit .env" || Enforce with settings/hooks.
+EXPLAIN: Skills package procedures; facts and preferences live elsewhere; guarantees need enforcement.
+TRAP: Using skills for facts or rules.
+
+=== D3-030
+objective: 3.2
+difficulty: easy
+type: single
+Q:
+What's required at the top of a SKILL.md?
+A) A license header || Not required.
+B) A JSON schema || No.
+C) A shebang line || No.
+D*) YAML frontmatter with at least a name and description || Metadata for discovery.
+EXPLAIN: Frontmatter tells Claude what the skill is and when to use it.
+TRAP: Missing descriptions.
+
+=== D3-031
+objective: 3.2
+difficulty: hard
+type: single
+Q:
+A team's `/deploy` command sometimes gets invoked by Claude when a user casually mentions "deploy" in conversation. What's the best fix?
+A*) Disable model invocation for it so only explicit user commands trigger it, and require confirmation steps || Explicit-only for risky actions.
+B) Add a hook that deletes it || Destructive.
+C) Remove its description || Breaks discoverability.
+D) Rename it `/d` || Doesn't stop auto-invocation.
+EXPLAIN: High-impact workflows should be user-triggered.
+TRAP: Leaving risky skills auto-invocable.
+
+=== D3-032
+objective: 3.2
+difficulty: medium
+type: single
+Q:
+How can a team share skills across many repositories without copying them?
+A) Skills can't be shared || They can.
+B*) Package them in a plugin (or user-level install) that teams install || Distribution mechanism.
+C) Email them || Manual.
+D) Put them in every CLAUDE.md || Wrong place.
+EXPLAIN: Plugins bundle skills, commands, agents, hooks and MCP servers for distribution.
+TRAP: Copy-paste distribution.
+
+=== D3-033
+objective: 3.2
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A skill's instructions say "run the linter", but different repos use different linters. How should the skill handle this?
+A) Skip linting || Loses value.
+B) Hard-code eslint || Breaks other repos.
+C*) Instruct the skill to check the repo's configuration/CLAUDE.md for the lint command, with a clear fallback || Adaptive, context-aware.
+D) Ask the user every time without checking || Avoidable friction.
+EXPLAIN: Skills should use project context rather than hard-coded assumptions.
+TRAP: Non-portable skills.
+
+=== D3-034
+objective: 3.2
+difficulty: easy
+type: single
+Q:
+In current Claude Code, how do custom slash commands in `.claude/commands/` relate to skills?
+A) Commands require MCP || No.
+B) They're unrelated systems || They've been unified.
+C*) Commands are supported as a simpler form; skills add folders, supporting files and automatic invocation || Skills extend commands.
+D) Commands are deprecated and ignored || Still work.
+EXPLAIN: Both create `/name` invocations; skills are the richer form.
+TRAP: Thinking commands stopped working.

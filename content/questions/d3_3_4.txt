@@ -1,0 +1,229 @@
+=== D3-052
+objective: 3.4
+difficulty: easy
+type: single
+Q:
+What does plan mode do in Claude Code?
+A*) Lets Claude explore and propose a plan using read-only actions, without modifying files until you approve || Plan before acting.
+B) Executes changes faster || No.
+C) Schedules tasks for later || No.
+D) Disables all tools || Reading is allowed.
+EXPLAIN: Plan mode separates investigation from implementation.
+TRAP: Thinking plan mode can't read code.
+
+=== D3-053
+objective: 3.4
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+Which task benefits most from plan mode?
+A) Renaming a local variable || Direct.
+B*) Migrating authentication across 30 files with several possible approaches || Complex, multi-file, architectural choices.
+C) Fixing a typo in a comment || Direct execution.
+D) Adding a log line || Direct.
+EXPLAIN: Plan mode is for complex or ambiguous changes.
+TRAP: Planning trivial edits.
+
+=== D3-054
+objective: 3.4
+difficulty: medium
+type: multi
+Q:
+Which TWO signals suggest using plan mode? (Choose 2.)
+A) The developer is in a hurry on a trivial change || Direct.
+B*) The change spans many files or components || Coordination needed.
+C) The fix is a one-line, well-understood change || Direct.
+D*) There are multiple valid approaches with trade-offs to decide || Needs alignment.
+E) The task is answering a factual question || No edits.
+EXPLAIN: Scope and ambiguity drive the decision.
+TRAP: Always or never planning.
+
+=== D3-055
+objective: 3.4
+difficulty: easy
+type: single
+Q:
+How can you enter plan mode in an interactive Claude Code session?
+A*) Cycle permission modes with Shift+Tab (or start with `--permission-mode plan`) || Built-in mode switch.
+B) Edit CLAUDE.md || No.
+C) Use `--print` || Non-interactive mode.
+D) `/plan-only` || Not the standard way.
+EXPLAIN: Plan mode is a permission mode.
+TRAP: Unknown entry points.
+
+=== D3-056
+objective: 3.4
+difficulty: hard
+type: single
+scenario: Code Generation with Claude Code
+Q:
+A developer asks Claude to "add caching to the API" and it immediately edits five files with an approach the team rejects (in-memory instead of Redis). What process change prevents this?
+A) Revert and ask again with the same request || Same risk.
+B) Disable Edit permanently || Prevents work.
+C*) Use plan mode: have Claude investigate and propose options, then approve the chosen approach before implementation || Alignment before changes.
+D) Use a bigger model || Doesn't fix misalignment.
+EXPLAIN: Planning surfaces design choices for approval.
+TRAP: Direct execution for architectural decisions.
+
+=== D3-057
+objective: 3.4
+difficulty: medium
+type: single
+Q:
+After approving a plan, what's a good practice for executing a large change?
+A) Skip tests to save time || Risky.
+B*) Implement in steps, verifying (tests/build) after each, and adjust the plan if discoveries require it || Incremental execution.
+C) Never deviate even if wrong || Rigid.
+D) One massive edit with no checks || Risky.
+EXPLAIN: Plans guide; verification keeps execution safe.
+TRAP: Treating the plan as infallible.
+
+=== D3-058
+objective: 3.4
+difficulty: medium
+type: single
+Q:
+Why is direct execution preferable for simple, well-defined tasks?
+A*) Planning adds time and tokens with little benefit when the change is obvious || Efficiency.
+B) Plan mode only works in CI || No.
+C) Direct execution can't read files || It can.
+D) Plan mode is unsafe || It's safe.
+EXPLAIN: Match process to complexity.
+TRAP: Over-processing small tasks.
+
+=== D3-059
+objective: 3.4
+difficulty: hard
+type: multi
+scenario: Code Generation with Claude Code
+Q:
+In a large unfamiliar codebase, which TWO practices combine well with plan mode? (Choose 2.)
+A) Skip exploration and plan from the file names alone || Shallow.
+B*) Save the agreed plan to a file so it survives context resets || Durable plan.
+C) Edit files during planning to test ideas || Defeats plan mode.
+D) Disable Grep || Hinders exploration.
+E*) Use an Explore subagent to investigate structure without bloating the main context || Isolated discovery.
+EXPLAIN: Isolated exploration and persistent plans support big changes.
+TRAP: Planning without investigation.
+
+=== D3-060
+objective: 3.4
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A bug's cause is unknown; a stack trace points to three possible modules. What's the best approach?
+A) Direct execution: patch the first module || Guessing.
+B) Rewrite all three modules || Excessive.
+C) Add try/except everywhere || Masks the bug.
+D*) Investigate first (plan mode or read-only exploration), identify the root cause, then fix || Diagnose before acting.
+EXPLAIN: Unknown causes need investigation before changes.
+TRAP: Guess-and-patch.
+
+=== D3-061
+objective: 3.4
+difficulty: easy
+type: single
+Q:
+Which statement about plan mode is true?
+A*) Claude can read, search and analyse, then present a plan for approval || Read-only investigation.
+B) It's only available in the API || It's a Claude Code mode.
+C) It requires MCP || No.
+D) It permanently disables editing || Only until you exit/approve.
+EXPLAIN: Plan, approve, then execute.
+TRAP: Misunderstanding scope.
+
+=== D3-062
+objective: 3.4
+difficulty: hard
+type: single
+Q:
+A team wants all sessions in a sensitive repository to start in plan mode. How can they configure this?
+A) Remove Edit from Claude Code || Not possible/desirable.
+B) Write it in README || Not enforced.
+C) Tell everyone in Slack || Not configuration.
+D*) Set the default permission mode to plan in the project's settings (e.g. `.claude/settings.json`) || Configured default.
+EXPLAIN: Settings can define a default permission mode.
+TRAP: Relying on habits.
+
+=== D3-063
+objective: 3.4
+difficulty: medium
+type: single
+scenario: Code Generation with Claude Code
+Q:
+During implementation of an approved plan, Claude discovers an assumption was wrong (the library doesn't support streaming). What should happen?
+A*) Stop, explain the discovery and propose a revised plan for approval || Adaptive, transparent.
+B) Silently choose a different library || Unapproved change.
+C) Delete the feature || Overreaction.
+D) Continue with the plan anyway || Leads to broken code.
+EXPLAIN: Plans are revisited when facts change.
+TRAP: Rigid adherence or silent deviation.
+
+=== D3-064
+objective: 3.4
+difficulty: medium
+type: multi
+Q:
+Which TWO tasks are good fits for direct execution? (Choose 2.)
+A) Redesigning the data model || Plan.
+B) Choosing between three architectures || Plan.
+C*) Updating a dependency version in one file and running tests || Simple, verifiable.
+D) Migrating frameworks || Plan.
+E*) Adding a missing null check flagged by a failing test with a clear stack trace || Clear scope.
+EXPLAIN: Clear, small, verifiable → direct.
+TRAP: Planning everything.
+
+=== D3-065
+objective: 3.4
+difficulty: easy
+type: single
+Q:
+What's the main value of reviewing Claude's plan before execution?
+A*) Catching misunderstandings and wrong approaches before code is changed || Cheap correction point.
+B) It's required by law || No.
+C) It reduces token usage always || Not always.
+D) It makes Claude faster || Not primarily.
+EXPLAIN: Fixing a plan is cheaper than fixing code.
+TRAP: Skipping review on complex work.
+
+=== D3-066
+objective: 3.4
+difficulty: medium
+type: single
+scenario: Developer Productivity with Claude
+Q:
+A developer uses plan mode for every task including typo fixes and complains Claude Code is slow. What's the best advice?
+A) Disable tools || No.
+B) Never use plan mode || Loses value.
+C) Keep using plan mode always || Inefficient.
+D*) Reserve plan mode for complex/ambiguous tasks; use direct execution for small, clear ones || Match mode to task.
+EXPLAIN: Mode choice is a judgement about complexity and risk.
+TRAP: One mode for everything.
+
+=== D3-067
+objective: 3.4
+difficulty: hard
+type: single
+Q:
+A plan for a large refactor is approved, then the session's context fills up mid-implementation. What preserves the plan best?
+A) Restart and re-plan from scratch || Wasteful.
+B) Increase max tokens || Doesn't preserve context.
+C) Rely on the conversation history || May be compacted away.
+D*) Write the plan (with progress checkboxes) to a file in the repo and refer back to it || Durable, re-readable plan.
+EXPLAIN: Persist plans outside the context.
+TRAP: Plans living only in chat.
+
+=== D3-068
+objective: 3.4
+difficulty: medium
+type: single
+Q:
+Which describes the Explore subagent's role alongside planning?
+A) It manages MCP servers || No.
+B) It edits files quickly || It's read-only.
+C*) It performs read-only codebase searches in an isolated context and returns findings || Keeps main context clean.
+D) It deploys code || No.
+EXPLAIN: Isolated exploration supports plans without context bloat.
+TRAP: Assuming it modifies code.

@@ -1,0 +1,190 @@
+=== D5-057
+objective: 5.5
+difficulty: easy
+type: single
+scenario: Structured Data Extraction
+Q:
+Overall extraction accuracy is 97%. Why might it still be unsafe to remove human review?
+A) Humans are always more accurate || Not necessarily.
+B*) Aggregate accuracy can hide much lower accuracy on specific document types or fields || Segment-level problems.
+C) 97% is always enough || Not necessarily.
+D) The model will degrade || Not the point.
+EXPLAIN: Check accuracy by segment before reducing review.
+TRAP: Trusting a single aggregate number.
+
+=== D5-058
+objective: 5.5
+difficulty: medium
+type: single
+Q:
+What is stratified random sampling for evaluation?
+A*) Sampling within each segment (e.g. document type, supplier) so small segments are measured reliably || Balanced measurement.
+B) Sampling only the newest documents || Biased.
+C) Sampling the easiest cases || Biased.
+D) Sampling by file size || Not stratification by meaningful groups.
+EXPLAIN: Stratification exposes weak segments.
+TRAP: Simple random samples that miss rare types.
+
+=== D5-059
+objective: 5.5
+difficulty: medium
+type: multi
+scenario: Structured Data Extraction
+Q:
+Which TWO steps are needed before routing on model-reported field confidence? (Choose 2.)
+A*) Measure accuracy at each confidence level (calibration) and set thresholds from that || Calibrated thresholds.
+B*) Build a labelled validation set || Ground truth.
+C) Skip labels to save time || No ground truth.
+D) Trust the model's numbers as probabilities || Uncalibrated.
+E) Pick 0.9 because it sounds high || Arbitrary.
+EXPLAIN: Calibrate on labelled data.
+TRAP: Arbitrary thresholds.
+
+=== D5-060
+objective: 5.5
+difficulty: hard
+type: single
+scenario: Structured Data Extraction
+Q:
+Calibration shows "high" confidence fields are 99.2% accurate overall, but only 88% for handwritten forms. What routing policy is best?
+A) Drop handwritten forms || Data loss.
+B) Review everything forever || Wastes effort.
+C*) Auto-approve high-confidence fields for typed documents; route handwritten forms (or their critical fields) to review until accuracy improves || Segment-aware routing.
+D) Auto-approve all "high" fields || Ignores the weak segment.
+EXPLAIN: Calibrate and route by segment.
+TRAP: Global thresholds.
+
+=== D5-061
+objective: 5.5
+difficulty: easy
+type: single
+Q:
+Why keep a random audit sample of auto-approved items?
+A) It's required by the API || No.
+B) To increase costs || No.
+C) To punish the model || No.
+D*) To detect drift or new failure modes after go-live || Ongoing monitoring.
+EXPLAIN: Monitoring catches changes in inputs or behaviour.
+TRAP: Set-and-forget automation.
+
+=== D5-062
+objective: 5.5
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+Which fields deserve stricter review thresholds?
+A*) High-impact fields (amounts, bank details, IDs) where errors are costly || Risk-based thresholds.
+B) Fields with short values || Not a criterion.
+C) Free-text notes || Lower impact.
+D) All fields equally || Ignores impact.
+EXPLAIN: Thresholds should reflect business impact.
+TRAP: Uniform thresholds.
+
+=== D5-063
+objective: 5.5
+difficulty: hard
+type: multi
+Q:
+Which TWO metrics best reveal hidden weaknesses in an extraction system? (Choose 2.)
+A) Overall accuracy only || Hides segments.
+B) Average response time || Latency.
+C*) Accuracy broken down by document type || Segment view.
+D) Total documents processed || Volume, not quality.
+E*) Accuracy broken down by field || Field view.
+EXPLAIN: Break down accuracy.
+TRAP: Aggregate-only dashboards.
+
+=== D5-064
+objective: 5.5
+difficulty: medium
+type: single
+Q:
+A model reports "high" confidence on a field it got wrong. What does this indicate?
+A) The model lied || Not intentional.
+B) Confidence is useless always || Can be useful when calibrated.
+C*) Self-reported confidence isn't perfectly calibrated; use it only after measuring how it relates to accuracy || Calibration needed.
+D) Increase the threshold to 1.0 || Doesn't fix calibration.
+EXPLAIN: Measure before trusting.
+TRAP: Equating confidence with correctness.
+
+=== D5-065
+objective: 5.5
+difficulty: easy
+type: single
+Q:
+What should happen to items that fail validation or have low-confidence critical fields?
+A*) Route to a human review queue with the reasons || Human in the loop.
+B) Retry forever || Unbounded.
+C) Delete them || Data loss.
+D) Auto-approve || Risky.
+EXPLAIN: Route uncertain items to humans.
+TRAP: Silent acceptance.
+
+=== D5-066
+objective: 5.5
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+A new supplier's invoices start arriving. How should they be treated?
+A) Use a different model only || Not a measurement strategy.
+B) Same as all others immediately || Unmeasured.
+C*) Route to review until enough labelled samples show acceptable accuracy for that segment || Measure new segments.
+D) Reject them || Not acceptable.
+EXPLAIN: New segments need evidence before automation.
+TRAP: Assuming generalisation.
+
+=== D5-067
+objective: 5.5
+difficulty: hard
+type: single
+Q:
+Human reviewers correct 5% of reviewed items. How should corrections be used?
+A) Hidden from the team || Wasted.
+B) Discarded || Wasted signal.
+C*) Fed back as labelled data to recalibrate thresholds, improve prompts/examples and track accuracy over time || Continuous improvement.
+D) Used to retrain the model weights directly || Not typical in API usage.
+EXPLAIN: Close the loop with labelled corrections.
+TRAP: Ignoring reviewer feedback.
+
+=== D5-068
+objective: 5.5
+difficulty: medium
+type: multi
+Q:
+Which TWO describe good human review workflow design? (Choose 2.)
+A*) Reviewers see the source document, the extraction and the specific reasons it was flagged || Efficient review.
+B) Flags without reasons || Slow review.
+C*) Review effort targets uncertain or high-impact items rather than random 100% review forever || Efficient allocation.
+D) Reviewers see only the JSON || Can't verify.
+E) Reviewers must re-key every field from scratch || Wasteful.
+EXPLAIN: Give reviewers context; target effort.
+TRAP: Inefficient review queues.
+
+=== D5-069
+objective: 5.5
+difficulty: easy
+type: single
+Q:
+What does "calibration" mean for confidence scores?
+A*) Ensuring a stated confidence level matches observed accuracy (e.g. "90%" items are right about 90% of the time) || Matching stated and actual.
+B) Rounding scores || No.
+C) Making scores larger || No.
+D) Hiding scores || No.
+EXPLAIN: Calibrated scores are usable for routing.
+TRAP: Uncalibrated thresholds.
+
+=== D5-070
+objective: 5.5
+difficulty: medium
+type: single
+scenario: Structured Data Extraction
+Q:
+Management wants to cut review from 100% to 10%. What's the evidence-based approach?
+A) Ask the model if it's ready || Self-report.
+B) Wait a year || No evidence gained.
+C*) Measure accuracy by segment and field on a labelled stratified sample, calibrate confidence, then set routing rules and monitor with audits || Evidence-based reduction.
+D) Just do it || Risky.
+EXPLAIN: Measure, calibrate, route, monitor.
+TRAP: Decisions on aggregate numbers.

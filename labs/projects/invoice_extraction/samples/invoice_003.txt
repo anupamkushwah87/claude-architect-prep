@@ -1,0 +1,8 @@
+CLOUDNEST HOSTING
+Invoice: INV-3310   Date: 2026-11-15   PO: PO-90021
+
+Service                     Qty   Unit     Total
+Managed DB (monthly)          2   150.00   300.00
+Backup storage TB            5    12.00    60.00
+
+Invoice total USD 360.00

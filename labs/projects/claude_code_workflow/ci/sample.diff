@@ -1,0 +1,25 @@
+diff --git a/app/api/orders.py b/app/api/orders.py
+--- a/app/api/orders.py
++++ b/app/api/orders.py
+@@ -26,3 +26,12 @@ def legacy_quick_quote(payload: dict) -> tuple[int, dict]:
+     amount = pricing.discount(float(payload.get("amount", 0)), float(payload.get("discount_percent", 0)))
+     return 200, {"total": round(amount, 2), "currency": "USD"}
++
++
++def bulk_quote(payload: dict) -> tuple[int, dict]:
++    """Quote many orders at once for the partner portal."""
++    totals = []
++    for order in payload["orders"]:
++        total = sum(float(l["unit_price"]) * l["qty"] for l in order["lines"])
++        totals.append(round(total * (1 - order.get("discount_percent", 0) / 100), 2))
++    return 200, {"totals": totals, "currency": "USD"}
+diff --git a/db/migrations/001_init.sql b/db/migrations/001_init.sql
+--- a/db/migrations/001_init.sql
++++ b/db/migrations/001_init.sql
+@@ -4,7 +4,8 @@ CREATE TABLE orders (
+     id          TEXT PRIMARY KEY,
+     created_at  TEXT NOT NULL,
+-    total_cents INTEGER NOT NULL CHECK (total_cents >= 0)
++    total_cents INTEGER NOT NULL,
++    partner_id  TEXT
+ );

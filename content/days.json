@@ -1,0 +1,326 @@
+[
+ {
+  "id": 1,
+  "title": "AI, Claude architecture and agent fundamentals",
+  "focus": "What LLMs and agents are, how one Claude API call works, and when one agent is enough.",
+  "objectives": [
+   "1.1",
+   "1.2",
+   "1.6"
+  ],
+  "lessons": [
+   "llms-and-agents",
+   "claude-api-lifecycle",
+   "single-vs-multi-agent"
+  ],
+  "lab": {
+   "title": "Your first Claude API call",
+   "path": "labs/daily/day01_first_call.py",
+   "minutes": 25,
+   "description": "Send a request, inspect every field of the response (content blocks, stop_reason, usage) and see how history is just a list you resend."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `llms-and-agents` (all tabs + knowledge check) | 21 |\n| 3 | Lesson: `claude-api-lifecycle` (all tabs + knowledge check) | 21 |\n| 4 | Lesson: `single-vs-multi-agent` (all tabs + knowledge check) | 21 |\n| 5 | Hands-on lab | 25 |\n| 6 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 7 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- Agent = model + tools + a loop that lets the model decide the next step.\n- Every request is stateless: YOU resend the history.\n- `stop_reason` tells you why Claude stopped (`end_turn`, `tool_use`, `max_tokens`, `refusal`, `pause_turn`).\n- Start with the simplest architecture that works: single call \u2192 workflow \u2192 single agent \u2192 multi-agent."
+ },
+ {
+  "id": 2,
+  "title": "Agentic loops, API lifecycle and tool execution",
+  "focus": "The loop that turns a model into an agent: stop_reason, tool_use, tool_result and history.",
+  "objectives": [
+   "1.1",
+   "5.1"
+  ],
+  "lessons": [
+   "agentic-loop",
+   "tool-results-and-history"
+  ],
+  "lab": {
+   "title": "Build a manual agentic loop",
+   "path": "labs/daily/day02_agent_loop.py",
+   "minutes": 35,
+   "description": "Implement the while-loop that runs tools until stop_reason is end_turn, with parallel tool results returned in one user message."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `agentic-loop` (all tabs + knowledge check) | 29 |\n| 3 | Lesson: `tool-results-and-history` (all tabs + knowledge check) | 29 |\n| 4 | Hands-on lab | 35 |\n| 5 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 6 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- Loop while `stop_reason == \"tool_use\"`; stop on `end_turn`.\n- Append the WHOLE assistant content (including tool_use blocks), then one user message with ALL tool_result blocks.\n- Every tool_result needs the matching `tool_use_id`.\n- Iteration caps are a safety net, never the main stop condition.\n- Never decide completion by searching the assistant's text for words like \"done\"."
+ },
+ {
+  "id": 3,
+  "title": "Multi-agent architecture, orchestration and delegation",
+  "focus": "Coordinators, subagents, context isolation and decomposition.",
+  "objectives": [
+   "1.2",
+   "1.3",
+   "1.6"
+  ],
+  "lessons": [
+   "coordinator-subagents",
+   "subagent-context-passing",
+   "task-decomposition"
+  ],
+  "lab": {
+   "title": "Coordinator with parallel subagents",
+   "path": "labs/daily/day03_coordinator.py",
+   "minutes": 35,
+   "description": "Build a hub-and-spoke research coordinator that spawns isolated subagents in parallel and passes context explicitly."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `coordinator-subagents` (all tabs + knowledge check) | 19 |\n| 3 | Lesson: `subagent-context-passing` (all tabs + knowledge check) | 19 |\n| 4 | Lesson: `task-decomposition` (all tabs + knowledge check) | 19 |\n| 5 | Hands-on lab | 35 |\n| 6 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 7 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- Hub-and-spoke: subagents never talk to each other; the coordinator routes everything.\n- Subagents do NOT inherit the coordinator's history: pass context explicitly.\n- Parallel = several Task calls in ONE response.\n- Narrow decomposition by the coordinator is a classic root cause of incomplete reports.\n- Prompt chaining for predictable work, adaptive decomposition for open-ended work."
+ },
+ {
+  "id": 4,
+  "title": "Agent SDK, hooks, retries and human intervention",
+  "focus": "Deterministic guarantees with hooks and gates, error propagation, sessions and escalation.",
+  "objectives": [
+   "1.4",
+   "1.5",
+   "1.7",
+   "5.3"
+  ],
+  "lessons": [
+   "agent-sdk-hooks",
+   "workflow-enforcement",
+   "sessions-retries-hitl",
+   "error-propagation"
+  ],
+  "lab": {
+   "title": "Hooks, prerequisite gates and structured errors",
+   "path": "labs/daily/day04_hooks_and_gates.py",
+   "minutes": 40,
+   "description": "Add a PreToolUse policy check, a PostToolUse normaliser and an identity-verification gate to an agent loop."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `agent-sdk-hooks` (all tabs + knowledge check) | 15 |\n| 3 | Lesson: `workflow-enforcement` (all tabs + knowledge check) | 15 |\n| 4 | Lesson: `sessions-retries-hitl` (all tabs + knowledge check) | 15 |\n| 5 | Lesson: `error-propagation` (all tabs + knowledge check) | 15 |\n| 6 | Hands-on lab | 40 |\n| 7 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 8 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- If a rule MUST always hold, enforce it in code (hook / gate), not only in the prompt.\n- PreToolUse = block/redirect before execution; PostToolUse = transform results before the model sees them.\n- Structured errors: category, retryable, what was tried, partial results.\n- Access failure \u2260 empty result.\n- Resume a session when context is still valid; start fresh with a summary when tool results are stale."
+ },
+ {
+  "id": 5,
+  "title": "Tool design, schemas and tool execution",
+  "focus": "Descriptions, schemas, validation, error responses and tool distribution.",
+  "objectives": [
+   "2.1",
+   "2.2",
+   "2.3"
+  ],
+  "lessons": [
+   "tool-interface-design",
+   "tool-errors",
+   "tool-distribution"
+  ],
+  "lab": {
+   "title": "Design, validate and harden tools",
+   "path": "labs/daily/day05_tool_design.py",
+   "minutes": 35,
+   "description": "Rewrite vague tools into clear, bounded ones; validate inputs; return structured, categorised errors."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `tool-interface-design` (all tabs + knowledge check) | 19 |\n| 3 | Lesson: `tool-errors` (all tabs + knowledge check) | 19 |\n| 4 | Lesson: `tool-distribution` (all tabs + knowledge check) | 19 |\n| 5 | Hands-on lab | 35 |\n| 6 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 7 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- The description is the #1 signal for tool selection: purpose, inputs, examples, when NOT to use.\n- Split generic tools into purpose-specific ones.\n- 4\u20135 focused tools per agent beat 18 general ones.\n- `is_error: true` + category + retryable flag.\n- Know the tool_choice options and the restriction on current models (forced choice returns 400 on Opus 5.5 / Sonnet 5.5)."
+ },
+ {
+  "id": 6,
+  "title": "MCP architecture, clients, servers and integration",
+  "focus": "The Model Context Protocol and how Claude Code and agents connect to servers.",
+  "objectives": [
+   "2.4"
+  ],
+  "lessons": [
+   "mcp-architecture",
+   "mcp-configuration"
+  ],
+  "lab": {
+   "title": "Talk to an MCP server from Python",
+   "path": "labs/daily/day06_mcp_client.py",
+   "minutes": 35,
+   "description": "Start an MCP server in-process, list its tools/resources/prompts, call a tool and convert MCP tools into Claude tool definitions."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `mcp-architecture` (all tabs + knowledge check) | 29 |\n| 3 | Lesson: `mcp-configuration` (all tabs + knowledge check) | 29 |\n| 4 | Hands-on lab | 35 |\n| 5 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 6 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- Host (Claude Code / your app) \u2192 client (one per server) \u2192 server (tools, resources, prompts).\n- Tools = actions; resources = readable data/catalogues; prompts = reusable templates.\n- `.mcp.json` in the repo = shared project servers; user scope = personal.\n- Use `${ENV_VAR}` expansion for secrets.\n- Prefer community servers for standard systems; build custom servers for team-specific workflows."
+ },
+ {
+  "id": 7,
+  "title": "MCP hands-on project and Domain 1\u20132 revision",
+  "focus": "Build an MCP database server, master built-in tools, and revise Domains 1\u20132.",
+  "objectives": [
+   "2.4",
+   "2.5",
+   "1.1",
+   "1.2",
+   "1.3",
+   "1.4",
+   "1.5",
+   "1.6",
+   "1.7",
+   "2.1",
+   "2.2",
+   "2.3"
+  ],
+  "lessons": [
+   "mcp-server-python",
+   "builtin-tools"
+  ],
+  "lab": {
+   "title": "Project 3: MCP enterprise database assistant",
+   "path": "labs/projects/mcp_db_assistant/server.py",
+   "minutes": 50,
+   "description": "Build and test an MCP server exposing read-only database tools, a schema resource and a prompt; connect it to Claude Code with .mcp.json."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `mcp-server-python` (all tabs + knowledge check) | 25 |\n| 3 | Lesson: `builtin-tools` (all tabs + knowledge check) | 25 |\n| 4 | Hands-on lab | 50 |\n| 5 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 6 | Write 3 things you learned + add misses to flashcards | 5 |\n\nRevision day: the assessment mixes questions from every objective studied so far in this block.",
+  "revision": "- Grep = search inside files; Glob = find files by path pattern.\n- Edit needs a unique anchor; fall back to Read + Write.\n- Explore incrementally: Grep \u2192 Read \u2192 follow imports.\n- Revise: loops, coordinators, hooks, tool design, MCP scopes."
+ },
+ {
+  "id": 8,
+  "title": "Claude Code fundamentals and configuration",
+  "focus": "What Claude Code is, its settings and memory hierarchy.",
+  "objectives": [
+   "3.1"
+  ],
+  "lessons": [
+   "claude-code-fundamentals",
+   "claude-md-hierarchy"
+  ],
+  "lab": {
+   "title": "Configure a sample repository",
+   "path": "labs/daily/day08_claude_code_setup/check_config.py",
+   "minutes": 35,
+   "description": "Create CLAUDE.md files at the right levels, import topic files with @, and verify the layout with the checker script."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `claude-code-fundamentals` (all tabs + knowledge check) | 29 |\n| 3 | Lesson: `claude-md-hierarchy` (all tabs + knowledge check) | 29 |\n| 4 | Hands-on lab | 35 |\n| 5 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 6 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- Memory hierarchy: managed policy \u2192 user (~/.claude/CLAUDE.md) \u2192 project (./CLAUDE.md) \u2192 subdirectories.\n- User-level files are NOT shared with teammates.\n- Use `@path` imports and `.claude/rules/` to keep files modular.\n- `/memory` shows what is loaded.\n- settings.json (shared) vs settings.local.json (personal)."
+ },
+ {
+  "id": 9,
+  "title": "CLAUDE.md, Skills, subagents and hooks",
+  "focus": "Path rules, slash commands, skills, Claude Code subagents and hooks.",
+  "objectives": [
+   "3.1",
+   "3.2",
+   "3.3",
+   "1.5"
+  ],
+  "lessons": [
+   "path-rules",
+   "skills-and-commands",
+   "claude-code-subagents-hooks"
+  ],
+  "lab": {
+   "title": "Write a skill, a subagent and a hook",
+   "path": "labs/daily/day09_skills_hooks/test_hook.py",
+   "minutes": 40,
+   "description": "Create a review skill with allowed-tools and context: fork, a read-only subagent, and a PreToolUse hook that blocks edits to secret files \u2014 then test the hook locally."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `path-rules` (all tabs + knowledge check) | 18 |\n| 3 | Lesson: `skills-and-commands` (all tabs + knowledge check) | 18 |\n| 4 | Lesson: `claude-code-subagents-hooks` (all tabs + knowledge check) | 18 |\n| 5 | Hands-on lab | 40 |\n| 6 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 7 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- `.claude/rules/*.md` + `paths:` globs = conventions that load only for matching files.\n- Project skills/commands live in `.claude/` (shared); personal ones in `~/.claude/`.\n- `context: fork` isolates verbose skill work; `allowed-tools` limits it.\n- Subagents: `.claude/agents/*.md` with description, tools, model.\n- Hooks are deterministic; exit code 2 from a PreToolUse hook blocks the call."
+ },
+ {
+  "id": 10,
+  "title": "Claude Code workflows, permissions and CI/CD",
+  "focus": "Plan mode, iterative refinement, permissions and non-interactive CI usage.",
+  "objectives": [
+   "3.4",
+   "3.5",
+   "3.6"
+  ],
+  "lessons": [
+   "plan-mode",
+   "iterative-refinement",
+   "claude-code-cicd"
+  ],
+  "lab": {
+   "title": "Automated PR review in CI",
+   "path": "labs/daily/day10_ci_review/review.py",
+   "minutes": 40,
+   "description": "Run Claude Code non-interactively with -p, --output-format json and --json-schema; turn findings into PR comments; avoid duplicate comments."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `plan-mode` (all tabs + knowledge check) | 18 |\n| 3 | Lesson: `iterative-refinement` (all tabs + knowledge check) | 18 |\n| 4 | Lesson: `claude-code-cicd` (all tabs + knowledge check) | 18 |\n| 5 | Hands-on lab | 40 |\n| 6 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 7 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- Plan mode for large/ambiguous/multi-file changes; direct execution for small well-defined fixes.\n- Concrete examples and failing tests make refinement objective.\n- CI: `claude -p` + `--output-format json` + `--json-schema`; restrict tools with permissions.\n- An independent review instance beats self-review.\n- Feed prior findings back to avoid duplicate PR comments."
+ },
+ {
+  "id": 11,
+  "title": "Prompt engineering and prompt optimisation",
+  "focus": "Explicit criteria, few-shot examples, XML structure, injection awareness and prompt testing.",
+  "objectives": [
+   "4.1",
+   "4.2"
+  ],
+  "lessons": [
+   "prompt-fundamentals",
+   "few-shot",
+   "prompt-injection-testing"
+  ],
+  "lab": {
+   "title": "Weak vs strong prompts, measured",
+   "path": "labs/daily/day11_prompt_lab.py",
+   "minutes": 40,
+   "description": "Classify support tickets with a vague prompt and an explicit-criteria + few-shot prompt, and measure precision/recall on a labelled set."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `prompt-fundamentals` (all tabs + knowledge check) | 18 |\n| 3 | Lesson: `few-shot` (all tabs + knowledge check) | 18 |\n| 4 | Lesson: `prompt-injection-testing` (all tabs + knowledge check) | 18 |\n| 5 | Hands-on lab | 40 |\n| 6 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 7 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- Replace vague words ('be conservative') with explicit criteria: what to report, what to skip.\n- Few-shot examples fix inconsistent format and teach judgement on ambiguous cases.\n- XML tags separate instructions from data.\n- Treat retrieved/user content as data: prompt-injection awareness.\n- Measure prompts on a labelled set before shipping."
+ },
+ {
+  "id": 12,
+  "title": "Structured output, JSON schemas and validation",
+  "focus": "Schema-guaranteed output, validation-retry loops, batch processing and multi-pass review.",
+  "objectives": [
+   "4.3",
+   "4.4",
+   "4.5",
+   "4.6"
+  ],
+  "lessons": [
+   "structured-output",
+   "validation-retry",
+   "batch-processing",
+   "multi-pass-review"
+  ],
+  "lab": {
+   "title": "Project 5: invoice extraction with validation",
+   "path": "labs/projects/invoice_extraction/extract.py",
+   "minutes": 50,
+   "description": "Extract invoices to a JSON schema, validate business rules, retry with the exact error, and prepare a batch job."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `structured-output` (all tabs + knowledge check) | 15 |\n| 3 | Lesson: `validation-retry` (all tabs + knowledge check) | 15 |\n| 4 | Lesson: `batch-processing` (all tabs + knowledge check) | 15 |\n| 5 | Lesson: `multi-pass-review` (all tabs + knowledge check) | 15 |\n| 6 | Hands-on lab | 50 |\n| 7 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 8 | Write 3 things you learned + add misses to flashcards | 5 |",
+  "revision": "- Schemas remove syntax errors, not semantic errors: still validate business rules.\n- Optional/nullable fields prevent invented values.\n- Retry with the specific error; don't retry when the data is not in the source.\n- Batches: ~50% cheaper, up to 24h, no SLA \u2192 never for blocking checks.\n- Independent reviewer instances; per-file passes + integration pass."
+ },
+ {
+  "id": 13,
+  "title": "Context management, reliability and full revision",
+  "focus": "Long-context strategies, escalation, codebase exploration, human review and provenance.",
+  "objectives": [
+   "5.1",
+   "5.2",
+   "5.4",
+   "5.5",
+   "5.6"
+  ],
+  "lessons": [
+   "context-management",
+   "escalation",
+   "codebase-context",
+   "human-review",
+   "provenance"
+  ],
+  "lab": {
+   "title": "Case facts, escalation rules and provenance",
+   "path": "labs/daily/day13_context.py",
+   "minutes": 40,
+   "description": "Keep a case-facts block through summarisation, apply explicit escalation rules, and carry claim\u2013source mappings into a final report."
+  },
+  "plan": "Default plan for a 2-hour day. If your daily time differs, scale each block proportionally; never skip the assessment review.\n\n| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Read yesterday's revision notes + 10 flashcards | 10 |\n| 2 | Lesson: `context-management` (all tabs + knowledge check) | 15 |\n| 3 | Lesson: `escalation` (all tabs + knowledge check) | 15 |\n| 4 | Lesson: `codebase-context` (all tabs + knowledge check) | 15 |\n| 5 | Lesson: `human-review` (all tabs + knowledge check) | 15 |\n| 6 | Lesson: `provenance` (all tabs + knowledge check) | 15 |\n| 7 | Hands-on lab | 40 |\n| 8 | Daily assessment (15\u201320 questions) + review every explanation | 25 |\n| 9 | Write 3 things you learned + add misses to flashcards | 5 |\n\nRevision day: the assessment mixes questions from every objective studied so far in this block.",
+  "revision": "- Keep exact facts (amounts, dates, IDs) in a persistent block, not in lossy summaries.\n- Escalate on explicit request, policy gap, or no progress \u2014 not on sentiment or self-rated confidence.\n- Multiple matches \u2192 ask for another identifier.\n- Scratchpad files + subagents + /compact for long codebase work.\n- Validate accuracy per document type/field before reducing human review.\n- Keep claim \u2192 source \u2192 date; annotate conflicts."
+ },
+ {
+  "id": 14,
+  "title": "Full-length mock examination and final preparation",
+  "focus": "Exam strategy, a full timed mock, analysis of weak areas and a final plan.",
+  "objectives": [],
+  "lessons": [
+   "exam-strategy"
+  ],
+  "lab": {
+   "title": "Final check: run every lab and project test",
+   "path": "labs/run_all_checks.py",
+   "minutes": 20,
+   "description": "Run all offline lab checks and project tests to confirm your environment and understanding before exam day."
+  },
+  "plan": "| Block | Activity | Minutes |\n|---|---|---:|\n| 1 | Lesson: exam strategy | 20 |\n| 2 | Full timed mock exam (Mock 1\u20134, 60 questions) | 120 |\n| 3 | Results review: every wrong answer + weak objectives | 40 |\n| 4 | Revision Center: last-minute sheet | 20 |\n\nDay 14 is longer than 2 hours by design: the mock alone is 120 minutes. Split across two sittings if needed.",
+  "revision": "- Read the scenario first; identify the domain being tested.\n- Eliminate answers that rely on prompts when the question demands a guarantee.\n- Watch absolute words and 'sounds advanced' distractors.\n- Flag and return; never leave a question blank.\n- 720/1000 is a scaled score: aim for consistent 80%+ on fresh mocks."
+ }
+]

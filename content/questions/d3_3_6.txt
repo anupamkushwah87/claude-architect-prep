@@ -1,0 +1,239 @@
+=== D3-086
+objective: 3.6
+difficulty: easy
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+Which flag runs Claude Code non-interactively for scripts and CI?
+A) `--watch` || Not a Claude Code flag.
+B) `--plan` || Not this.
+C) `--interactive` || Opposite.
+D*) `-p` / `--print` || Print (headless) mode.
+EXPLAIN: `claude -p "prompt"` runs once and exits.
+TRAP: Running the interactive UI in CI.
+
+=== D3-087
+objective: 3.6
+difficulty: medium
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+A CI step must parse Claude's review results reliably. Which configuration helps most?
+A) Parse the human-readable text with regex || Brittle.
+B*) Use `--output-format json` (and a JSON schema for the result where available) and parse the structured output || Machine-readable output.
+C) Ask Claude to "output JSON please" only || Not guaranteed.
+D) Screenshot the terminal || No.
+EXPLAIN: Structured output formats are designed for automation.
+TRAP: Regex-parsing prose in pipelines.
+
+=== D3-088
+objective: 3.6
+difficulty: medium
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+An automated PR review posts duplicate comments every time a commit is pushed. What's the best fix?
+A) Run reviews only weekly || Delays feedback.
+B*) Fetch existing review comments and pass them in (or deduplicate in code before posting) || Context or code-level dedupe.
+C) Disable reviews || Loses value.
+D) Ask Claude not to repeat itself || Doesn't know prior comments.
+EXPLAIN: Provide prior findings as context and deduplicate deterministically.
+TRAP: Prompt-only fixes for state problems.
+
+=== D3-089
+objective: 3.6
+difficulty: medium
+type: multi
+scenario: Claude Code for Continuous Integration
+Q:
+Which TWO are essential for running Claude Code securely in CI? (Choose 2.)
+A*) Restrict tools/permissions to what the job needs (e.g. `--allowedTools`) || Least privilege.
+B) Give the job admin repository rights by default || Over-privileged.
+C) Use `--dangerously-skip-permissions` on all jobs with full network access || Unsafe default.
+D) Print the API key in logs for debugging || Leak.
+E*) Store the API key as a CI secret, never in the repository || Secret management.
+EXPLAIN: Secrets management and least privilege.
+TRAP: Over-permissive CI agents.
+
+=== D3-090
+objective: 3.6
+difficulty: hard
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+An automated reviewer flags too many style nits and developers ignore it. What change best improves usefulness?
+A) Run it less often || Same noise.
+B) Increase the model's effort only || Doesn't define criteria.
+C*) Define explicit review criteria (what to flag, what to skip), require evidence and severity, and post only high-confidence, high-severity findings || Precision over volume.
+D) Post all findings anyway || Noise.
+EXPLAIN: Explicit criteria reduce false positives and noise.
+TRAP: Volume over precision.
+
+=== D3-091
+objective: 3.6
+difficulty: medium
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+How does Claude Code in CI learn project conventions?
+A*) From the repository's CLAUDE.md and project settings, like an interactive session || Shared configuration.
+B) Only from the CI YAML || Not only.
+C) It can't || It reads project files.
+D) From the developer's home directory || Not present in CI.
+EXPLAIN: Project memory travels with the repo into CI.
+TRAP: Duplicating conventions in CI prompts.
+
+=== D3-092
+objective: 3.6
+difficulty: easy
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+What is the official way to run Claude Code in GitHub Actions workflows?
+A) An MCP server only || No.
+B) A browser extension || No.
+C) Install it on the developer's laptop || No.
+D*) The Claude Code GitHub Action (e.g. `anthropics/claude-code-action`) or the CLI in a workflow step || Supported integrations.
+EXPLAIN: The action handles PR/issue triggers; the CLI suits custom steps.
+TRAP: Unsupported workarounds.
+
+=== D3-093
+objective: 3.6
+difficulty: hard
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+A CI review job uses the same Claude session that generated the code to review it. Reviews miss obvious issues. What's the architectural fix?
+A) Ask it to be more critical || Same context bias.
+B) Use a longer prompt || Same bias.
+C*) Run the review in an independent instance/session without the generator's reasoning context || Independent review avoids self-confirmation.
+D) Skip reviews of AI code || Unsafe.
+EXPLAIN: Independent reviewers catch more than self-review in the same context.
+TRAP: Self-review in the generating context.
+
+=== D3-094
+objective: 3.6
+difficulty: medium
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+A nightly job asks Claude to fix failing lint across the repo, sometimes running for an hour. Which control limits runaway cost?
+A) Use a bigger model || Not a limit.
+B*) Set limits such as maximum turns/budget and a CI timeout, and scope the task (e.g. per directory) || Bounded runs.
+C) None available || There are controls.
+D) Disable caching || Increases cost.
+EXPLAIN: Bound non-interactive runs.
+TRAP: Unbounded autonomous jobs.
+
+=== D3-095
+objective: 3.6
+difficulty: medium
+type: multi
+scenario: Claude Code for Continuous Integration
+Q:
+Which TWO improve CI review comment quality? (Choose 2.)
+A) Exclude the diff to save tokens || No basis.
+B*) Require each finding to include file, line, severity and a concrete suggestion || Actionable output.
+C) Ask for "general thoughts" || Vague.
+D*) Pass the PR diff plus relevant context (related files, conventions) || Informed review.
+E) Post findings without location || Unactionable.
+EXPLAIN: Context in, structured findings out.
+TRAP: Unstructured review output.
+
+=== D3-096
+objective: 3.6
+difficulty: hard
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+`claude -p ... --output-format json` returns an envelope. Where is the final answer when a JSON schema was requested for structured output?
+A*) In the envelope's structured output field (with `result` holding the text result) — parse the envelope, not the console text || Structured envelope.
+B) In a file named output.json always || Not automatically.
+C) It's not returned || It is.
+D) In stderr || No.
+EXPLAIN: Parse the JSON envelope; prefer the structured field when present.
+TRAP: Parsing human-readable text.
+
+=== D3-097
+objective: 3.6
+difficulty: easy
+type: single
+Q:
+Why should CI prompts be stored in version-controlled files rather than inline only?
+A*) Versioned prompts can be reviewed, tested and improved like code || Maintainability.
+B) It's required by the API || No.
+C) Inline prompts cost more || Not inherently.
+D) CI can't run inline prompts || It can.
+EXPLAIN: Treat prompts as code.
+TRAP: Ad-hoc prompt changes.
+
+=== D3-098
+objective: 3.6
+difficulty: medium
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+A team wants Claude to generate tests for new code in PRs but avoid duplicating existing tests. What's the most effective input?
+A) The whole repository every time || Expensive and noisy.
+B*) The diff plus the existing test files for affected modules, with an instruction to cover only untested behaviour || Context to avoid duplication.
+C) The diff only || Lacks knowledge of existing tests.
+D) A list of test names from last year || Stale.
+EXPLAIN: Provide what's needed to avoid duplicates.
+TRAP: Missing context leads to duplicates.
+
+=== D3-099
+objective: 3.6
+difficulty: hard
+type: multi
+scenario: Claude Code for Continuous Integration
+Q:
+A CI job sometimes fails because Claude's JSON output is malformed. Which TWO measures fix this most robustly? (Choose 2.)
+A*) Request structured output with a JSON schema so the result is schema-validated || Guaranteed shape.
+B) Ignore failures silently || Hides problems.
+C) Strip all braces from output || Nonsense.
+D*) Validate the parsed output in the pipeline and fail clearly or retry once with the error message || Defence in depth.
+E) Ask for "valid JSON" in capitals || Weak.
+EXPLAIN: Schema-constrained output plus validation.
+TRAP: Prompt-only formatting.
+
+=== D3-100
+objective: 3.6
+difficulty: medium
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+Which permission approach best fits an automated issue-triage job that only labels issues?
+A) Full repository write and Bash || Excessive.
+B) Admin token for convenience || Excessive.
+C*) Only the tools/commands needed to read issues and apply labels || Least privilege.
+D) No tools; guess labels || Can't act.
+EXPLAIN: Scope CI permissions to the task.
+TRAP: Over-permissioning.
+
+=== D3-101
+objective: 3.6
+difficulty: medium
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+Why might you split a CI review into separate passes (e.g. security, correctness, style)?
+A) It's always cheaper || Not always.
+B*) Focused passes with specific criteria improve detection and reduce noise compared with one broad pass || Specialised attention.
+C) The API requires it || No.
+D) To produce duplicate comments || No.
+EXPLAIN: Specialised passes, then deduplicate and merge.
+TRAP: One unfocused mega-pass.
+
+=== D3-102
+objective: 3.6
+difficulty: easy
+type: single
+scenario: Claude Code for Continuous Integration
+Q:
+Where should a CI job's API credential for Claude come from?
+A) Hard-coded in the workflow file || Leak.
+B*) The CI platform's secret store, exposed as an environment variable at runtime || Secure handling.
+C) CLAUDE.md || Leak.
+D) A comment in the PR || Leak.
+EXPLAIN: Secrets belong in secret stores.
+TRAP: Committed secrets.

@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "line", "category", "severity", "message", "evidence", "fix"],
+        "properties": {
+          "file": {"type": "string"},
+          "line": {"type": "integer"},
+          "category": {"enum": ["bug", "security", "data_integrity", "money_rounding", "missing_test", "convention"]},
+          "severity": {"enum": ["critical", "major", "minor"]},
+          "message": {"type": "string"},
+          "evidence": {"type": "string", "description": "exact line(s) from the diff"},
+          "fix": {"type": "string"}
+        }
+      }
+    }
+  }
+}
