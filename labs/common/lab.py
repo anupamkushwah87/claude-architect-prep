@@ -23,6 +23,9 @@ from anthropic.types import Message, TextBlock, ToolUseBlock, Usage
 from anthropic.types.parsed_message import ParsedMessage, ParsedTextBlock
 
 MODEL = os.environ.get("LAB_MODEL", "claude-opus-5-5")
+for _stream in (sys.stdout, sys.stderr):           # Windows consoles/pipes may not be UTF-8
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(errors="replace")
 _ids = itertools.count(1)
 
 

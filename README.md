@@ -25,6 +25,20 @@ ant auth login          # browser sign-in to a Claude Console account; or set AN
 ```
 The browser never receives the credential; all Claude calls are made by `backend/app/routers/tutor.py`.
 
+### Windows
+
+Use Python 3.11+ from python.org (tick "Add python.exe to PATH"), then in PowerShell:
+```powershell
+cd backend
+py -m venv .venv; .\.venv\Scripts\Activate.ps1   # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload
+```
+All file and process I/O is explicitly UTF-8, so the app, tests and labs do not depend on the Windows code page.
+Two lab files call `python3`, which Windows usually lacks: in `labs/projects/mcp_db_assistant/.mcp.json` and in the hook
+commands of `labs/**/.claude/settings.json`, change `python3` to `python` (or `py`) when you try them with Claude Code
+on Windows; the tests accept `python3`, `python` or `py`.
+
 ## Configuration (environment variables)
 
 | Variable | Default | Purpose |

@@ -13,7 +13,7 @@ READ_ONLY_HINTS = ("read-only", "review", "cannot edit")
 
 
 def frontmatter(path: Path) -> dict:
-    m = re.match(r"^---\n(.*?)\n---\n", path.read_text(), re.S)
+    m = re.match(r"^---\n(.*?)\n---\n", path.read_text(encoding="utf-8"), re.S)
     if not m:
         return {}
     return {k.strip(): v.strip() for k, v in (line.split(":", 1) for line in m.group(1).splitlines() if ":" in line)}
@@ -40,7 +40,7 @@ def check_skills(root: Path) -> list[str]:
                 problems.append(f"{agent}: missing '{key}'")
         if not fm.get("tools"):
             problems.append(f"{agent}: no 'tools' list, so it inherits every tool; restrict it")
-        body = agent.read_text().lower()
+        body = agent.read_text(encoding="utf-8").lower()
         if any(h in body for h in READ_ONLY_HINTS) and re.search(r"\b(Edit|Write|Bash)\b", fm.get("tools", "")):
             problems.append(f"{agent}: describes itself as read-only but has write/exec tools")
     return problems

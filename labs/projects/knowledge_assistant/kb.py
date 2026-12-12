@@ -38,7 +38,7 @@ def _front_matter(raw: str) -> tuple[dict, str]:
 def load_chunks(docs_dir: Path = DOCS_DIR) -> list[Chunk]:
     chunks = []
     for path in sorted(docs_dir.glob("*.md")):
-        meta, body = _front_matter(path.read_text())
+        meta, body = _front_matter(path.read_text(encoding="utf-8"))
         for section in re.split(r"(?m)^## ", body)[1:]:
             heading, text = section.split("\n", 1)
             slug = re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-")

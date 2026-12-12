@@ -18,18 +18,18 @@ HOOKS = APP / ".claude" / "hooks"
 
 
 def run_hook(script: str, event: dict) -> tuple[int, str]:
-    p = subprocess.run([sys.executable, str(HOOKS / script)], input=json.dumps(event), capture_output=True, text=True)
+    p = subprocess.run([sys.executable, str(HOOKS / script)], input=json.dumps(event), capture_output=True, text=True, encoding="utf-8")
     return p.returncode, p.stderr
 
 
 def test_sample_app_tests_pass():
     p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=APP,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
     assert p.returncode == 0, p.stdout + p.stderr
 
 
 def test_settings_are_valid_and_safe():
-    s = json.loads((APP / ".claude" / "settings.json").read_text())
+    s = json.loads((APP / ".claude" / "settings.json").read_text(encoding="utf-8"))
     assert "Bash(git push:*)" in s["permissions"]["deny"] and "Read(./.env)" in s["permissions"]["deny"]
     for event in s["hooks"].values():
         for group in event:
@@ -50,7 +50,7 @@ def test_guard_files_hook(rel, code):
 def test_money_hook_flags_float_money(tmp_path):
     (tmp_path / "app").mkdir()
     bad = tmp_path / "app" / "x.py"
-    bad.write_text("def f(v):\n    total = float(v)\n    return total\n")
+    bad.write_text("def f(v):\n    total = float(v)\n    return total\n", encoding="utf-8")
     rc, err = run_hook("check_money.py", {"cwd": str(tmp_path), "tool_input": {"file_path": str(bad)}})
     assert rc == 2 and "line(s) [2]" in err
     rc, _ = run_hook("check_money.py", {"cwd": str(APP), "tool_input": {"file_path": str(APP / "app" / "pricing.py")}})
@@ -62,8 +62,8 @@ def test_path_rules_load_only_where_relevant(tmp_path):
     assert rules_for(APP, "app/api/orders.py") == []
     repo = tmp_path / "r"
     shutil.copytree(APP / ".claude", repo / ".claude")          # the lesson-22 exercise, solved
-    (repo / ".claude/rules/api.md").write_text('---\npaths: ["app/api/**/*.py"]\n---\nValidate with Pydantic.\n')
-    (repo / ".claude/rules/migrations.md").write_text('---\npaths:\n  - "**/migrations/*.sql"\n---\nNeed -- down:\n')
+    (repo / ".claude/rules/api.md").write_text('---\npaths: ["app/api/**/*.py"]\n---\nValidate with Pydantic.\n', encoding="utf-8")
+    (repo / ".claude/rules/migrations.md").write_text('---\npaths:\n  - "**/migrations/*.sql"\n---\nNeed -- down:\n', encoding="utf-8")
     assert rules_for(repo, "app/api/orders.py") == ["api.md"]
     assert rules_for(repo, "db/migrations/001_init.sql") == ["migrations.md"]
 
@@ -72,26 +72,26 @@ def test_skills_and_agents_follow_house_rules(tmp_path):
     assert check_skills.check_skills(APP) == []
     bad = tmp_path / ".claude" / "skills" / "deploy"
     bad.mkdir(parents=True)
-    (bad / "SKILL.md").write_text("---\nname: deploy\ndescription: deploys\nallowed-tools: Bash\n---\nx\n")
+    (bad / "SKILL.md").write_text("---\nname: deploy\ndescription: deploys\nallowed-tools: Bash\n---\nx\n", encoding="utf-8")
     (tmp_path / ".claude" / "agents").mkdir()
-    (tmp_path / ".claude/agents/r.md").write_text("---\nname: r\ndescription: read-only reviewer\ntools: Read, Edit\n---\nYou cannot edit.\n")
+    (tmp_path / ".claude/agents/r.md").write_text("---\nname: r\ndescription: read-only reviewer\ntools: Read, Edit\n---\nYou cannot edit.\n", encoding="utf-8")
     problems = "\n".join(check_skills.check_skills(tmp_path))
     assert "too short" in problems and "unrestricted Bash" in problems and "read-only" in problems
 
 
 def test_claude_md_hierarchy(tmp_path):
     assert check_claude_md.check_repo(APP) == []
-    (tmp_path / "CLAUDE.md").write_text("See @docs/missing.md\n")
+    (tmp_path / "CLAUDE.md").write_text("See @docs/missing.md\n", encoding="utf-8")
     problems = check_claude_md.check_repo(tmp_path)
     assert any("broken import" in p for p in problems) and any("tests" in p for p in problems)
 
 
 def test_ci_review_offline_pipeline():
-    diff = (HERE / "ci" / "sample.diff").read_text()
-    raw = review_pr.findings_from(json.loads((HERE / "ci" / "recorded_output.json").read_text()))
+    diff = (HERE / "ci" / "sample.diff").read_text(encoding="utf-8")
+    raw = review_pr.findings_from(json.loads((HERE / "ci" / "recorded_output.json").read_text(encoding="utf-8")))
     kept, dropped = review_pr.evidence_in_diff(raw, diff)
     assert [f["category"] for f in dropped] == ["security"]               # hallucinated SQL injection
-    new, dup = review_pr.dedupe(kept, json.loads((HERE / "ci" / "prior_findings.json").read_text()))
+    new, dup = review_pr.dedupe(kept, json.loads((HERE / "ci" / "prior_findings.json").read_text(encoding="utf-8")))
     assert len(new) == 4 and len(dup) == 1
     notes = review_pr.annotate(new)
     assert notes[0].startswith("::error file=db/migrations/001_init.sql") and notes[-1].startswith("::notice::1 minor")
@@ -103,6 +103,6 @@ def test_review_schema_is_strict():
 
 
 def test_workflow_uses_secret_and_read_only_tools():
-    wf = (HERE / ".github" / "workflows" / "claude-review.yml").read_text()
+    wf = (HERE / ".github" / "workflows" / "claude-review.yml").read_text(encoding="utf-8")
     assert "secrets.ANTHROPIC_API_KEY" in wf and "sk-ant" not in wf
-    assert '"--allowedTools", "Read,Grep,Glob"' in (HERE / "ci" / "review_pr.py").read_text()
+    assert '"--allowedTools", "Read,Grep,Glob"' in (HERE / "ci" / "review_pr.py").read_text(encoding="utf-8")

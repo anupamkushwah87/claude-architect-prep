@@ -14,11 +14,13 @@ FLOAT_MONEY = re.compile(r"\b(price|amount|total|subtotal)\w*\s*=\s*float\(")
 
 def decide(event: dict) -> tuple[int, str]:
     path = event.get("tool_input", {}).get("file_path", "")
-    rel = path.split(event.get("cwd", "") + "/", 1)[-1]
+    path = path.replace("\\", "/")  # Windows paths -> forward slashes
+    cwd = event.get("cwd", "").replace("\\", "/")
+    rel = path.split(cwd + "/", 1)[-1] if cwd else path
     if not (rel.startswith("app/") and rel.endswith(".py")):
         return 0, ""
     try:
-        source = Path(path).read_text()
+        source = Path(path).read_text(encoding="utf-8")
     except OSError:
         return 0, ""
     hits = [i for i, line in enumerate(source.splitlines(), 1) if FLOAT_MONEY.search(line)]
@@ -29,7 +31,7 @@ def decide(event: dict) -> tuple[int, str]:
 
 
 def main() -> int:
-    code, msg = decide(json.load(sys.stdin))
+    code, msg = decide(json.loads(sys.stdin.buffer.read().decode("utf-8")))
     if msg:
         print(msg, file=sys.stderr)
     return code

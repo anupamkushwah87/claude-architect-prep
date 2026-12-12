@@ -21,7 +21,7 @@ SELECT_ONLY = re.compile(r"^\s*select\b", re.I)
 def ro_conn() -> sqlite3.Connection:
     if not DB.exists():
         raise ToolError("unavailable: database not initialised — run `python seed_db.py`")
-    return sqlite3.connect(f"file:{DB}?mode=ro", uri=True)          # read-only at the driver level
+    return sqlite3.connect(Path(DB).resolve().as_uri() + "?mode=ro", uri=True)          # read-only at the driver level
 
 
 @server.tool()

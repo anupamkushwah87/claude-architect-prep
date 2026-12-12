@@ -22,9 +22,9 @@ def _jwt_secret() -> str:
         return os.environ["JWT_SECRET"]
     path = DATA_DIR / ".jwt_secret"
     if not path.exists():
-        path.write_text(secrets.token_urlsafe(48))
+        path.write_text(secrets.token_urlsafe(48), encoding="utf-8")
         path.chmod(0o600)
-    return path.read_text().strip()
+    return path.read_text(encoding="utf-8").strip()
 
 
 JWT_SECRET = _jwt_secret()

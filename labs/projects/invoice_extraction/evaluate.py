@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 def load(path: Path) -> list[dict]:
-    return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
 def accuracy(rows: list[dict], by: str) -> dict[str, tuple[float, int]]:

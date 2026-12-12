@@ -108,7 +108,7 @@ def lesson(slug: str, user: User = Depends(get_current_user), db: Session = Depe
 
 def _safe_lab_path(rel: str) -> Path:
     p = (ROOT / rel).resolve()
-    if not str(p).startswith(str(LABS_DIR.resolve()) + "/") or not p.is_file():
+    if not p.is_relative_to(LABS_DIR.resolve()) or not p.is_file():
         raise HTTPException(404, "File not found")
     return p
 
@@ -127,7 +127,7 @@ def source(path: str, user: User = Depends(get_current_user)):
 
 
 def _projects() -> list[dict]:
-    return json.loads((CONTENT_DIR / "projects.json").read_text())
+    return json.loads((CONTENT_DIR / "projects.json").read_text(encoding="utf-8"))
 
 
 @router.get("/projects")
@@ -142,7 +142,7 @@ def project(slug: str, user: User = Depends(get_current_user)):
     if not p:
         raise HTTPException(404, "No such project")
     folder = (ROOT / p["path"]).resolve()
-    files = sorted(str(f.relative_to(ROOT)) for f in folder.rglob("*")
+    files = sorted(f.relative_to(ROOT).as_posix() for f in folder.rglob("*")
                    if f.is_file() and "__pycache__" not in f.parts and not f.name.endswith((".db", ".pyc")))
     return {**p, "readme_html": md((folder / "README.md").read_text(encoding="utf-8")), "files": files}
 

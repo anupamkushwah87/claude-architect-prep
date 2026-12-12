@@ -143,7 +143,7 @@ def main(argv: list[str]) -> None:
     client = get_client(script, argv)
     for f in files:
         print(f"== {f}")
-        result = extract_with_retry(client, Path(f).read_text())
+        result = extract_with_retry(client, Path(f).read_text(encoding="utf-8"))
         print(json.dumps({k: v for k, v in result.items() if k != "data"}))
         print(json.dumps(result.get("data"), indent=1))
 

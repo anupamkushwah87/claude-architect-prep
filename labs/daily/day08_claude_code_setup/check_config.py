@@ -17,7 +17,7 @@ def check_repo(root: Path) -> list[str]:
     main = next((p for p in (root / "CLAUDE.md", root / ".claude" / "CLAUDE.md") if p.exists()), None)
     if main is None:
         return ["No project CLAUDE.md (./CLAUDE.md or ./.claude/CLAUDE.md)"]
-    text = main.read_text()
+    text = main.read_text(encoding="utf-8")
     if len(text.splitlines()) > MAX_LINES:
         problems.append(f"{main} has {len(text.splitlines())} lines; move topics into .claude/rules/")
     for ref in re.findall(r"(?m)(?:^|\s)@([\w./-]+\.md)", text):            # @imports must resolve
@@ -26,12 +26,12 @@ def check_repo(root: Path) -> list[str]:
     if not re.search(r"(?i)\btest", text):
         problems.append("CLAUDE.md does not say how to run tests")
     for f in [main, *(root / ".claude" / "rules").glob("*.md")]:
-        if SECRET.search(f.read_text()):
+        if SECRET.search(f.read_text(encoding="utf-8")):
             problems.append(f"{f} appears to contain a secret — memory files are committed")
     settings = root / ".claude" / "settings.json"
     if settings.exists():
         try:
-            perms = json.loads(settings.read_text()).get("permissions", {})
+            perms = json.loads(settings.read_text(encoding="utf-8")).get("permissions", {})
             if not any(".env" in r for r in perms.get("deny", [])):
                 problems.append("settings.json: consider denying Read/Edit of .env files")
         except json.JSONDecodeError as e:
@@ -39,7 +39,7 @@ def check_repo(root: Path) -> list[str]:
     else:
         problems.append("No .claude/settings.json with permission rules")
     gi = root / ".gitignore"
-    if not gi.exists() or "settings.local.json" not in gi.read_text():
+    if not gi.exists() or "settings.local.json" not in gi.read_text(encoding="utf-8"):
         problems.append(".claude/settings.local.json should be git-ignored")
     return problems
 

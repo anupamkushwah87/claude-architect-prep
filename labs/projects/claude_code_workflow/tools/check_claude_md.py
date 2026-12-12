@@ -17,16 +17,16 @@ def check_repo(root: Path) -> list[str]:
     if main is None:
         return ["No project CLAUDE.md (./CLAUDE.md or ./.claude/CLAUDE.md)"]
     for md in [main, *sorted(p for p in root.rglob("CLAUDE.md") if p != main)]:
-        text = md.read_text()
+        text = md.read_text(encoding="utf-8")
         if len(text.splitlines()) > MAX_LINES:
             problems.append(f"{md}: {len(text.splitlines())} lines; move topics into .claude/rules/ or skills")
         for ref in re.findall(r"(?m)(?:^|\s)@([\w./-]+\.md)", text):          # @imports must resolve
             if not (md.parent / ref).exists() and not (root / ref).exists():
                 problems.append(f"{md}: broken import @{ref}")
-    if not re.search(r"(?i)\btest", main.read_text()):
+    if not re.search(r"(?i)\btest", main.read_text(encoding="utf-8")):
         problems.append("CLAUDE.md does not say how to run tests")
     gi = root / ".gitignore"
-    if not gi.exists() or "settings.local.json" not in gi.read_text():
+    if not gi.exists() or "settings.local.json" not in gi.read_text(encoding="utf-8"):
         problems.append(".claude/settings.local.json should be git-ignored")
     return problems
 

@@ -18,7 +18,7 @@ def client():
 
 
 def run(client, n):
-    return extract_with_retry(client, (HERE / f"samples/invoice_00{n}.txt").read_text())
+    return extract_with_retry(client, (HERE / f"samples/invoice_00{n}.txt").read_text(encoding="utf-8"))
 
 
 def test_clean_invoice_goes_straight_through(client):

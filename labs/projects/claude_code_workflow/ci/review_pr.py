@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SCHEMA = json.loads((HERE / "review_schema.json").read_text())
+SCHEMA = json.loads((HERE / "review_schema.json").read_text(encoding="utf-8"))
 
 CRITERIA = """Review ONLY the changes in the diff below for this repository.
 Report:
@@ -39,7 +39,7 @@ def run_claude(diff: str, prior: list[dict], cwd: Path) -> dict:
     cmd = ["claude", "-p", CRITERIA.format(prior=json.dumps(prior), diff=diff),
            "--output-format", "json", "--json-schema", json.dumps(SCHEMA),
            "--allowedTools", "Read,Grep,Glob", "--permission-mode", "dontAsk", "--max-budget-usd", "2"]
-    proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=900)
+    proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", timeout=900)
     if proc.returncode != 0:
         raise SystemExit(f"claude failed ({proc.returncode}): {proc.stderr[-500:]}")
     return json.loads(proc.stdout)
@@ -101,12 +101,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--prior", default=str(HERE / "prior_findings.json"))
     ap.add_argument("--summary-out")
     a = ap.parse_args(argv)
-    prior = json.loads(Path(a.prior).read_text()) if Path(a.prior).exists() else []
+    prior = json.loads(Path(a.prior).read_text(encoding="utf-8")) if Path(a.prior).exists() else []
     if a.offline:
-        diff = (HERE / "sample.diff").read_text()
-        envelope = json.loads((HERE / "recorded_output.json").read_text())
+        diff = (HERE / "sample.diff").read_text(encoding="utf-8")
+        envelope = json.loads((HERE / "recorded_output.json").read_text(encoding="utf-8"))
     else:
-        diff = subprocess.run(["git", "diff", f"{a.base}...HEAD"], capture_output=True, text=True, check=True).stdout
+        diff = subprocess.run(["git", "diff", f"{a.base}...HEAD"], capture_output=True, text=True, encoding="utf-8", check=True).stdout
         if not diff.strip():
             print("No changes to review.")
             return 0
@@ -119,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(raw)} raw -> {len(unsupported)} dropped (evidence not in diff) -> {len(duplicates)} duplicate(s) "
           f"-> {len(new)} reported", file=sys.stderr)
     if a.summary_out:
-        Path(a.summary_out).write_text(summary_markdown(new + duplicates))
+        Path(a.summary_out).write_text(summary_markdown(new + duplicates), encoding="utf-8")
     critical = any(f["severity"] == "critical" for f in new)
     print("RESULT:", "FAIL (critical findings)" if critical else "PASS", file=sys.stderr)
     return 1 if critical and not a.offline else 0

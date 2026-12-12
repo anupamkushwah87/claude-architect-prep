@@ -75,6 +75,6 @@ def test_readonly_query_and_bad_sql(server):
 
 
 def test_mcp_json_uses_env_expansion_not_secrets():
-    cfg = json.load(open(os.path.join(os.path.dirname(__file__), ".mcp.json")))
+    cfg = json.load(open(os.path.join(os.path.dirname(__file__), ".mcp.json"), encoding="utf-8"))
     s = cfg["mcpServers"]["support-db"]
-    assert s["command"] == "python3" and "${SUPPORT_DB" in s["env"]["SUPPORT_DB"]
+    assert s["command"] in ("python3", "python", "py") and "${SUPPORT_DB" in s["env"]["SUPPORT_DB"]

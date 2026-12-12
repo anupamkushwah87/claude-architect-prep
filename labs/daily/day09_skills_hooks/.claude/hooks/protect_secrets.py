@@ -8,9 +8,11 @@ PROTECTED = [".env", ".env.*", "*/.env", "*/.env.*", "infra/prod/*", "*.pem"]
 
 
 def main() -> int:
-    event = json.load(sys.stdin)                         # {"tool_name": "...", "tool_input": {...}, "cwd": ...}
+    event = json.loads(sys.stdin.buffer.read().decode("utf-8"))  # {"tool_name": "...", "tool_input": {...}, "cwd": ...}
     path = event.get("tool_input", {}).get("file_path", "")
-    rel = path.split(event.get("cwd", "") + "/", 1)[-1]  # make relative to the project
+    path = path.replace("\\", "/")  # Windows paths -> forward slashes
+    cwd = event.get("cwd", "").replace("\\", "/")
+    rel = path.split(cwd + "/", 1)[-1] if cwd else path  # make relative to the project
     if any(fnmatch(rel, pat) for pat in PROTECTED):
         print(f"Blocked: {rel} is protected. Ask a human to change secrets or production config.",
               file=sys.stderr)                            # stderr is shown to Claude

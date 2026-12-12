@@ -33,14 +33,14 @@ CRITERIA = ("Report ONLY: bugs, security vulnerabilities, data-loss risks, missi
 
 def run_review(prior: list[dict]) -> list[dict]:
     if OFFLINE:
-        envelope = json.loads((HERE / "sample_output.json").read_text())       # recorded real-format envelope
+        envelope = json.loads((HERE / "sample_output.json").read_text(encoding="utf-8"))       # recorded real-format envelope
     else:
         prompt = (f"Review `git diff origin/main...HEAD`. {CRITERIA}\n"
                   "Do NOT repeat these already-reported findings unless still unresolved:\n" + json.dumps(prior))
         proc = subprocess.run(
             ["claude", "-p", prompt, "--output-format", "json", "--json-schema", json.dumps(SCHEMA),
              "--allowedTools", "Read,Grep,Glob,Bash(git diff:*)", "--max-budget-usd", "2"],
-            capture_output=True, text=True, timeout=900, check=True)
+            capture_output=True, text=True, encoding="utf-8", timeout=900, check=True)
         envelope = json.loads(proc.stdout)
     if envelope.get("is_error"):
         raise RuntimeError(f"Claude Code run failed: {envelope.get('result')}")
@@ -69,7 +69,7 @@ def annotate(findings: list[dict]) -> int:
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     prior_path = Path(args[0]) if args else HERE / "prior_findings.json"
-    prior = json.loads(prior_path.read_text()) if prior_path.exists() else []
+    prior = json.loads(prior_path.read_text(encoding="utf-8")) if prior_path.exists() else []
     raw = run_review(prior)
     findings = dedupe(raw, prior)
     print(f"{len(raw)} findings from Claude, {len(raw) - len(findings)} duplicates removed\n")

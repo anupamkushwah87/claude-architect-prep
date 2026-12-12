@@ -142,9 +142,9 @@ def _validate_question(fname: str, q: dict) -> None:
 
 
 def load_all(content_dir: Path) -> dict:
-    blueprint = json.loads((content_dir / "blueprint.json").read_text())
-    days = json.loads((content_dir / "days.json").read_text())
-    flashcards = json.loads((content_dir / "flashcards.json").read_text())
+    blueprint = json.loads((content_dir / "blueprint.json").read_text(encoding="utf-8"))
+    days = json.loads((content_dir / "days.json").read_text(encoding="utf-8"))
+    flashcards = json.loads((content_dir / "flashcards.json").read_text(encoding="utf-8"))
     lessons = [parse_lesson(p) for p in sorted((content_dir / "lessons").glob("*.md"))]
     questions = []
     for p in sorted((content_dir / "questions").glob("*.txt")):

@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 
 
 def rule_paths(rule: Path) -> list[str] | None:
-    m = re.match(r"^---\n(.*?)\n---\n", rule.read_text(), re.S)
+    m = re.match(r"^---\n(.*?)\n---\n", rule.read_text(encoding="utf-8"), re.S)
     if not m or "paths:" not in m.group(1):
         return None
     block = m.group(1).split("paths:", 1)[1]

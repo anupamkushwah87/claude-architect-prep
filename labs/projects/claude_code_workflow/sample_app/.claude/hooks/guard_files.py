@@ -15,7 +15,9 @@ APPLIED_MIGRATIONS = {"db/migrations/001_init.sql"}
 
 def decide(event: dict) -> tuple[int, str]:
     path = event.get("tool_input", {}).get("file_path", "")
-    rel = path.split(event.get("cwd", "") + "/", 1)[-1]
+    path = path.replace("\\", "/")  # Windows paths -> forward slashes
+    cwd = event.get("cwd", "").replace("\\", "/")
+    rel = path.split(cwd + "/", 1)[-1] if cwd else path
     if any(fnmatch(rel, p) for p in SECRETS):
         return 2, f"Blocked: {rel} holds secrets. Ask a human to change it."
     if rel in APPLIED_MIGRATIONS:
@@ -26,7 +28,7 @@ def decide(event: dict) -> tuple[int, str]:
 
 
 def main() -> int:
-    code, msg = decide(json.load(sys.stdin))
+    code, msg = decide(json.loads(sys.stdin.buffer.read().decode("utf-8")))
     if msg:
         print(msg, file=sys.stderr)
     return code

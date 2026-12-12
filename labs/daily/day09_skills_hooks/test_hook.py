@@ -27,12 +27,12 @@ CASES = [
 
 def run_hook(tool: str, path: str) -> tuple[int, str]:
     event = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {"file_path": path}, "cwd": CWD}
-    p = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(event), capture_output=True, text=True)
+    p = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(event), capture_output=True, text=True, encoding="utf-8")
     return p.returncode, p.stderr.strip()
 
 
 def frontmatter(path: Path) -> dict:
-    m = re.match(r"^---\n(.*?)\n---\n", path.read_text(), re.S)
+    m = re.match(r"^---\n(.*?)\n---\n", path.read_text(encoding="utf-8"), re.S)
     assert m, f"{path} has no frontmatter"
     return {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in m.group(1).splitlines() if ":" in l)}
 
@@ -48,7 +48,7 @@ if __name__ == "__main__":
     assert skill["name"] and len(skill["description"]) >= 40 and "Bash(" in skill["allowed-tools"]
     agent = frontmatter(HERE / ".claude/agents/security-reviewer.md")
     assert "Edit" not in agent["tools"] and "Write" not in agent["tools"], "reviewer must be read-only"
-    settings = json.loads((HERE / ".claude/settings.json").read_text())
+    settings = json.loads((HERE / ".claude/settings.json").read_text(encoding="utf-8"))
     assert settings["hooks"]["PreToolUse"][0]["matcher"] == "Edit|Write"
     print("skill, agent and settings checks passed" if not failures else f"{failures} hook case(s) failed")
     sys.exit(1 if failures else 0)

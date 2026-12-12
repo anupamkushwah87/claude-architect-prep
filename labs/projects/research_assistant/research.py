@@ -396,7 +396,7 @@ def main(argv: list[str]) -> None:
         for t in r.tool_log:
             print("   ", t)
     path = Path(__file__).with_name("report.md")
-    path.write_text(render_report(out))
+    path.write_text(render_report(out), encoding="utf-8")
     print(f"\n{len(out['claims'])} claims, {len(out['conflicts'])} conflicts -> {path.name}")
 
 

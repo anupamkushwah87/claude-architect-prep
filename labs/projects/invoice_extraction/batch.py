@@ -30,14 +30,14 @@ def build_requests(folder: Path = HERE / "samples") -> list[Request]:
             params=MessageCreateParamsNonStreaming(
                 model=MODEL, max_tokens=8000, system=SYSTEM,
                 output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-                messages=[{"role": "user", "content": f"<invoice>\n{p.read_text()}\n</invoice>\nExtract the invoice."}])))
+                messages=[{"role": "user", "content": f"<invoice>\n{p.read_text(encoding="utf-8")}\n</invoice>\nExtract the invoice."}])))
     return reqs
 
 
 def dry_run() -> list[Request]:
     reqs = build_requests()
     body = "\n".join(json.dumps(r) for r in reqs)
-    (HERE / "batch_requests.jsonl").write_text(body + "\n")
+    (HERE / "batch_requests.jsonl").write_text(body + "\n", encoding="utf-8")
     ids = [r["custom_id"] for r in reqs]
     assert len(ids) == len(set(ids)), "custom_id must be unique"
     print(f"{len(reqs)} requests, {len(body.encode()) / 1024:.1f} KiB (limit 256 MB / 100,000 requests)")

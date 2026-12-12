@@ -38,7 +38,7 @@ PROJECTS = ["support_agent", "research_assistant", "mcp_db_assistant", "claude_c
 def run(cmd: list[str], cwd: Path, env: dict) -> tuple[bool, str, float]:
     t = time.time()
     try:
-        p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=300)
+        p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", timeout=300)
         ok, out = p.returncode == 0, (p.stdout + p.stderr)
     except subprocess.TimeoutExpired:
         ok, out = False, "timed out after 300 s"
@@ -46,7 +46,7 @@ def run(cmd: list[str], cwd: Path, env: dict) -> tuple[bool, str, float]:
 
 
 def main() -> int:
-    env = {**os.environ, "LAB_OFFLINE": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    env = {**os.environ, "LAB_OFFLINE": "1", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONIOENCODING": "utf-8"}
     rows = []
     for name, args, sub, _ in CHECKS:
         ok, out, secs = run([PY, *args], LABS / sub, env)
